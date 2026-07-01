@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <script src="register-sw.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi 2: Pengaruh Gaya terhadap Gerak</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-simulasi.css">
+    <style>
+        /* CSS REVISI: Simulasi Gerak Realistik */
+        body.sim2-page .simulation-box {
+            background-color: #ffffff !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+
+        body.sim2-page .arena {
+            background-color: #ffffff !important;
+            border: 2px solid #dddddd !important;
+            border-radius: 20px;
+            overflow: hidden;
+            padding: 0 !important;
+            margin-bottom: 20px;
+        }
+
+        body.sim2-page .track {
+            background: #f8f8f8 !important;
+            border: none !important;
+            height: 250px !important;
+            position: relative;
+        }
+
+        body.sim2-page .sim2-ground {
+            height: 80px !important;
+            background: url('asset/aspal.png') repeat-x !important;
+            background-size: auto 100% !important;
+            bottom: 0 !important;
+            z-index: 1;
+        }
+
+        /* Objek (Bola & Mobil) menempel ke aspal */
+        body.sim2-page .object {
+            bottom: 5px !important;
+            /* Lebih rendah agar menyentuh aspal */
+            z-index: 5;
+        }
+
+        /* Bola menggunakan Emoticon */
+        body.sim2-page .bola {
+            background: none !important;
+            border: none !important;
+            font-size: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: none !important;
+        }
+
+        /* Mobil menggunakan Gambar */
+        body.sim2-page .sim2-mobil {
+            background: none !important;
+            border: none !important;
+            width: 100px !important;
+            height: 60px !important;
+            box-shadow: none !important;
+        }
+
+        body.sim2-page .sim2-mobil img {
+            width: 100%;
+            height: auto;
+        }
+
+        /* Hilangkan elemen mobil CSS lama */
+        body.sim2-page .sim2-mobil::before,
+        body.sim2-page .sim2-mobil::after {
+            content: none !important;
+            display: none !important;
+        }
+
+        /* Panel Interaksi Kotakan */
+        body.sim2-page .panel {
+            background-color: #f8fbf8 !important;
+            border: 1px solid #eef5ee !important;
+            border-radius: 20px !important;
+            padding: 25px !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
+        }
+
+        /* Pembatas bawah untuk baris bola agar tidak melayang */
+        body.sim2-page .obj-row:first-child {
+            border-bottom: 4px solid #eeeeee !important;
+            background: linear-gradient(to bottom, #ffffff 85%, #fafafa 100%) !important;
+        }
+
+        /* Menghilangkan garis pembatas default antar baris objek */
+        body.sim2-page .obj-row+.obj-row {
+            border-top: none !important;
+        }
+
+        body.sim2-page .lane-label {
+            background: #ffffff !important;
+            border: 1px solid #dddddd !important;
+            border-radius: 8px !important;
+            padding: 4px 10px !important;
+            font-size: 0.85rem !important;
+            color: #2c5530 !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
+            top: 10px !important;
+            left: 10px !important;
+        }
+
+        /* Merapikan Bingkai Utama agar konsisten dengan Simulasi 1 */
+        body.sim2-page .arena,
+        body.sim2-page .panel {
+            border: 2px solid #dddddd !important;
+            border-radius: 20px !important;
+            background-color: #ffffff !important;
+            box-shadow: none !important;
+            overflow: hidden;
+        }
+
+        body.sim2-page .panel {
+            padding: 25px !important;
+        }
+
+        body.sim2-page .hint {
+            background-color: #f9fff9 !important;
+            border: 1px solid #eef5ee !important;
+            border-radius: 12px !important;
+            color: #555 !important;
+        }
+
+        /* Merapikan Container Hasil */
+        body.sim2-page .result-panel {
+            background-color: #ffffff !important;
+            border: 2px solid #dddddd !important;
+            border-radius: 20px !important;
+            padding: 25px !important;
+            margin-top: 30px !important;
+            box-shadow: none !important;
+        }
+
+        body.sim2-page .result-panel h3 {
+            margin-top: 0 !important;
+            color: #2c5530 !important;
+        }
+    </style>
+</head>
+
+<body class="sim2-page">
+    <header class="simulasi-header">
+        <div class="header-content">
+            <div class="title">
+                <h1>🔬 Simulasi 2: Pengaruh Gaya terhadap Gerak</h1>
+                <p>Instruksi: “Apa yang terjadi jika didorong?”</p>
+            </div>
+            <button class="back-btn" onclick="window.location.href='simulasi.html'">Kembali</button>
+        </div>
+    </header>
+
+    <main class="simulasi-main">
+        <div class="simulation-box">
+            <div class="info-panel">
+                <h3>🎮 Aktivitas</h3>
+                <p>Objek: <strong>bola diam</strong> dan <strong>mobil mainan</strong>. Coba beri gaya dengan cara
+                    mendorong atau menarik.</p>
+            </div>
+
+            <div class="motion-stage">
+                <div class="arena">
+                    <div class="track" id="track">
+                        <div class="obj-row">
+                            <div class="lane-label">⚽ Bola (diam)</div>
+                            <div class="object bola" id="bola" aria-label="Bola">⚽</div>
+                        </div>
+                        <div class="obj-row">
+                            <div class="lane-label">🚗 Mobil mainan</div>
+                            <div class="object sim2-mobil" id="mobil" aria-label="Mobil mainan">
+                                <img src="asset/mobil.png" alt="Mobil mainan">
+                            </div>
+                        </div>
+                        <div class="sim2-ground"></div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <h3>🧷 Interaksi</h3>
+
+                    <div class="hint">
+                        <strong>Variasi kekuatan:</strong> pilih <em>kecil</em> atau <em>besar</em> untuk melihat gerak
+                        <strong>lambat</strong> vs <strong>cepat</strong>.
+                    </div>
+
+                    <div class="segmented mt-sm">
+                        <button class="action-btn" id="btnKecil" onclick="sim2.setKekuatan('kecil')">Kekuatan
+                            Kecil</button>
+                        <button class="action-btn" id="btnBesar" onclick="sim2.setKekuatan('besar')">Kekuatan
+                            Besar</button>
+                    </div>
+
+                    <div class="hint">
+                        <strong>Bola:</strong> Drag bola ke kanan (mendorong) atau gunakan tombol “dorong”.<br>
+                        <strong>Mobil:</strong> Klik “tarik” untuk membuat mobil maju.
+                    </div>
+
+                    <div class="segmented mt-sm">
+                        <button class="action-btn" onclick="sim2.dorongBola()">➡️ Dorong Bola</button>
+                        <button class="action-btn" onclick="sim2.tarikMobil()">🪝 Tarik Mobil</button>
+                        <button class="action-btn reset-btn" onclick="sim2.reset()">🔄 Reset</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-panel" id="resultPanel">
+                <h3>💡 Hasil</h3>
+                <div id="resultText" class="result-text">Pilih kekuatan, lalu coba dorong bola atau tarik mobil.</div>
+            </div>
+
+            <div class="mini-nav">
+                <button class="action-btn" onclick="window.location.href='simulasi-bentuk.html'">⬅️ Kembali ke Simulasi
+                    1</button>
+                <button class="action-btn" onclick="window.location.href='simulasi-arah.html'">Lanjut ke Simulasi 3
+                    ➡️</button>
+            </div>
+        </div>
+
+        <div class="explanation-panel">
+            <h3>📚 Penjelasan</h3>
+            <p><strong>Gaya</strong> dapat membuat benda diam menjadi bergerak atau mengubah kecepatan gerak. Semakin
+                besar gaya, biasanya benda bergerak semakin cepat.</p>
+        </div>
+    </main>
+
+    <footer class="simulasi-footer">
+        <p>© 2025 Laboratorium Virtual SD - Simulasi Interaktif</p>
+        <p>Frissenda Septrianur Marinda Karno Putri - 220611100069</p>
+    </footer>
+
+    <div class="music-control" id="musicControl">
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+            <span class="music-icon" id="musicIcon">🔇</span>
+        </button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30"
+            onchange="setVolume(this.value)">
+    </div>
+    <audio id="bgMusic" loop preload="auto">
+        <source src="asset/BacksoundVL.mp3" type="audio/mpeg">
+    </audio>
+    <script src="music.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            document.body.classList.add('loaded');
+        });
+
+        const sim2 = {
+            kekuatan: 'kecil',
+            bolaEl: null,
+            mobilEl: null,
+            trackEl: null,
+            resultEl: null,
+            bolaX: 24,
+            mobilX: 24,
+            anim: null,
+            init() {
+                this.bolaEl = document.getElementById('bola');
+                this.mobilEl = document.getElementById('mobil');
+                this.trackEl = document.getElementById('track');
+                this.resultEl = document.getElementById('resultText');
+                this.updateKekuatanUI();
+                this.applyPositions();
+                this.bindDrag();
+            },
+            setResult(text) {
+                if (this.resultEl) this.resultEl.textContent = text;
+            },
+            setKekuatan(mode) {
+                this.kekuatan = mode;
+                this.updateKekuatanUI();
+                this.setResult(mode === 'kecil'
+                    ? 'Kekuatan kecil dipilih. Gerak akan lebih lambat.'
+                    : 'Kekuatan besar dipilih. Gerak akan lebih cepat.');
+            },
+            updateKekuatanUI() {
+                const kecil = document.getElementById('btnKecil');
+                const besar = document.getElementById('btnBesar');
+                if (!kecil || !besar) return;
+                if (this.kekuatan === 'kecil') {
+                    kecil.classList.add('reset-btn');
+                    besar.classList.remove('reset-btn');
+                } else {
+                    besar.classList.add('reset-btn');
+                    kecil.classList.remove('reset-btn');
+                }
+            },
+            maxXFor(elWidth) {
+                const trackWidth = this.trackEl ? this.trackEl.clientWidth : 600;
+                return Math.max(24, trackWidth - elWidth - 24);
+            },
+            applyPositions() {
+                if (this.bolaEl) this.bolaEl.style.transform = `translateX(${this.bolaX - 24}px)`;
+                if (this.mobilEl) this.mobilEl.style.transform = `translateX(${this.mobilX - 24}px)`;
+            },
+            animateMove(which, targetX) {
+                if (this.anim) cancelAnimationFrame(this.anim);
+                const start = performance.now();
+                const fromX = which === 'bola' ? this.bolaX : this.mobilX;
+                const distance = Math.abs(targetX - fromX);
+                const speed = this.kekuatan === 'besar' ? 1.25 : 0.65; // bigger = faster
+                const duration = Math.max(350, Math.min(1600, (distance * 6) / speed));
+
+                const step = (t) => {
+                    const p = Math.min(1, (t - start) / duration);
+                    const ease = 1 - Math.pow(1 - p, 3);
+                    const x = fromX + (targetX - fromX) * ease;
+                    if (which === 'bola') this.bolaX = x; else this.mobilX = x;
+                    this.applyPositions();
+                    if (p < 1) this.anim = requestAnimationFrame(step);
+                };
+                this.anim = requestAnimationFrame(step);
+            },
+            dorongBola() {
+                const maxX = this.maxXFor(72);
+                const move = this.kekuatan === 'besar' ? 320 : 170;
+                const target = Math.min(maxX, this.bolaX + move);
+                this.animateMove('bola', target);
+                this.setResult('Gaya dapat membuat benda diam menjadi bergerak atau mengubah kecepatan.');
+            },
+            tarikMobil() {
+                const maxX = this.maxXFor(92);
+                const move = this.kekuatan === 'besar' ? 340 : 190;
+                const target = Math.min(maxX, this.mobilX + move);
+                this.animateMove('mobil', target);
+                this.setResult('Gaya dapat membuat benda diam menjadi bergerak atau mengubah kecepatan.');
+            },
+            reset() {
+                if (this.anim) cancelAnimationFrame(this.anim);
+                this.bolaX = 24;
+                this.mobilX = 24;
+                this.applyPositions();
+                this.setResult('Pilih kekuatan, lalu coba dorong bola atau tarik mobil.');
+            },
+            bindDrag() {
+                if (!this.bolaEl) return;
+                let dragging = false;
+                let startClientX = 0;
+                let startX = 24;
+
+                const onDown = (e) => {
+                    dragging = true;
+                    this.bolaEl.style.transition = 'none';
+                    startClientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+                    startX = this.bolaX;
+                };
+                const onMove = (e) => {
+                    if (!dragging) return;
+                    const clientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+                    const dx = clientX - startClientX;
+                    const maxX = this.maxXFor(72);
+                    this.bolaX = Math.max(24, Math.min(maxX, startX + dx));
+                    this.applyPositions();
+                };
+                const onUp = () => {
+                    if (!dragging) return;
+                    dragging = false;
+                    this.bolaEl.style.transition = '';
+                    this.setResult('Gaya dapat membuat benda diam menjadi bergerak atau mengubah kecepatan.');
+                };
+
+                this.bolaEl.addEventListener('mousedown', onDown);
+                this.bolaEl.addEventListener('touchstart', onDown, { passive: true });
+                window.addEventListener('mousemove', onMove);
+                window.addEventListener('touchmove', onMove, { passive: true });
+                window.addEventListener('mouseup', onUp);
+                window.addEventListener('touchend', onUp);
+            }
+        };
+
+        sim2.init();
+        window.addEventListener('resize', () => sim2.applyPositions());
+    </script>
+</body>
+
+</html>

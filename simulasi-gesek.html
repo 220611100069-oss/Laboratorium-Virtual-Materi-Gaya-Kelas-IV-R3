@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <script src="register-sw.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Gaya Gesek - Laboratorium Virtual</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-simulasi.css">
+    <style>
+        body { visibility: hidden; }
+        body.loaded { visibility: visible; }
+        .draggable-item { cursor: grab; touch-action: none; }
+        .draggable-item:active { cursor: grabbing; transform: scale(0.95); }
+        .drag-clone {
+            position: fixed; z-index: 9999; pointer-events: none;
+            transform: translate(-50%, -50%);
+            opacity: 0.8;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.4));
+        }
+        .drag-clone img {
+            width: 100px; /* Resize for drag icon */
+            height: auto;
+        }
+        #mobil:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <header class="simulasi-header">
+        <div class="header-content">
+            <div class="title">
+                <h1>🖐️ Simulasi Gaya Gesek</h1>
+                <p>Pilih permukaan dan lihat kardus bergerak di atasnya</p>
+            </div>
+            <button class="back-btn" onclick="window.location.href='simulasi.html'">Kembali</button>
+        </div>
+    </header>
+
+    <main class="simulasi-main">
+        <div class="simulation-box">
+            <div class="info-panel">
+                <h3>Petunjuk:</h3>
+                <p>1️⃣ <strong>Seret (drag)</strong> gambar permukaan (Tanah/Aspal) ke area simulasi.</p>
+                <p>2️⃣ <strong>Seret (drag)</strong> benda (Kardus) ke area simulasi.</p>
+                <p>3️⃣ <strong>Klik kardus</strong> di area simulasi untuk menjalankannya!</p>
+            </div>
+
+            <div class="surface-selection">
+                <div class="surface-option draggable-item" data-type="surface" data-value="tanah" id="optionTanah">
+                    <img src="asset/tanah3.png" alt="Tanah" class="surface-img" draggable="false">
+                    <div class="surface-label">🌾 Tanah</div>
+                    <div class="selection-indicator" id="indicatorTanah">✓</div>
+                </div>
+                <div class="surface-option draggable-item" data-type="surface" data-value="aspal" id="optionAspal">
+                    <img src="asset/aspal3.png" alt="Aspal" class="surface-img" draggable="false">
+                    <div class="surface-label">🛣️ Aspal</div>
+                    <div class="selection-indicator" id="indicatorAspal">✓</div>
+                </div>
+            </div>
+
+            <!-- Pilihan Benda -->
+            <div class="vehicle-selection">
+                <div class="vehicle-option draggable-item" data-type="vehicle" data-value="kardus" id="optionKardus">
+                    <img src="asset/kardus.png" alt="Kardus" class="vehicle-img" draggable="false">
+                    <div class="vehicle-label">📦 Kardus</div>
+                    <div class="selection-indicator" id="indicatorKardus">✓</div>
+                </div>
+            </div>
+
+            <div class="simulation-area gesek-area" id="simulationArea">
+                <div class="surface-placeholder" id="surfacePlaceholder" style="position: absolute; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #666; background: #ddd; z-index: 1;">
+                    Seret Permukaan & Kardus ke sini
+                </div>
+                <div class="surface-background" id="surfaceBackground" style="opacity: 0;">
+                    <img src="asset/aspal3.png" alt="Surface" class="surface-bg-img" id="surfaceImg">
+                </div>
+                <div class="garis-jarak" id="garisJarak"></div>
+                <div class="garis-label" id="garisLabel" style="display: none; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.7); color: white; padding: 5px 15px; border-radius: 20px; font-weight: bold; font-size: 1.2rem; z-index: 30; box-shadow: 0 4px 6px rgba(0,0,0,0.3);"></div>
+                <div class="mobil" id="mobil" style="display: none; cursor: pointer; z-index: 10; transition: transform 0.2s ease;">
+                    <img src="asset/kardus.png" alt="Kardus" draggable="false">
+                </div>
+                <div class="finish-line" id="finishLine">🏁 FINISH</div>
+            </div>
+
+            <div class="control-panel">
+                <button class="action-btn reset-btn" onclick="simulasiGesek.reset()">🔄 Reset</button>
+            </div>
+
+            <div class="result-panel" id="resultPanel">
+                <h3>Hasil Pengamatan:</h3>
+                <div id="resultText" class="result-text">Pilih permukaan terlebih dahulu, lalu klik "Kardus"!</div>
+            </div>
+        </div>
+
+        <div class="explanation-panel">
+            <h3>📚 Penjelasan:</h3>
+            <p><strong>Gaya gesek</strong> adalah gaya yang menahan gerak benda. Permukaan yang kasar (tanah) menghasilkan gaya gesek lebih besar sehingga kardus bergerak lebih lambat.</p>
+        </div>
+    </main>
+
+    <footer class="simulasi-footer">
+        <p>© 2025 Laboratorium Virtual SD - Frissenda Septrianur Marinda Karno Putri - 220611100069</p>
+    </footer>
+
+    <div class="music-control" id="musicControl">
+    <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+        <span class="music-icon" id="musicIcon">🔇</span>
+    </button>
+    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30" onchange="setVolume(this.value)">
+</div>
+
+<!-- 2. Audio Element -->
+<audio id="bgMusic" loop preload="auto">
+    <source src="asset/BacksoundVL.mp3" type="audio/mpeg">
+    Browser Anda tidak mendukung elemen audio.
+</audio>
+
+<!-- 3. JavaScript -->
+<script src="music.js"></script>
+
+    <script src="simulasi-gesek.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('loaded');
+            simulasiGesek.init();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <script src="register-sw.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi 1: Pengaruh Gaya terhadap Bentuk</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-simulasi.css">
+    <style>
+        /* CSS REVISI FINAL: Memaksa penyatuan dengan spesifisitas tinggi */
+
+        body.sim1-page .simulation-box {
+            background-color: #ffffff !important;
+            box-shadow: none !important;
+            border: none !important;
+        }
+
+        body.sim1-page .shape-stage {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding: 0;
+        }
+
+        body.sim1-page .shape-row {
+            display: flex;
+            background-color: #ffffff !important; 
+            border: 2px solid #dddddd !important; /* Tambahkan garis pinggiran */
+            border-radius: 15px;                  /* Buat sudut membulat */
+            overflow: hidden;                     /* Pastikan isi tidak keluar kotak */
+            box-shadow: none !important;
+            align-items: stretch;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        /* KHUSUS PLASTISIN: Samakan background dengan warna GIF plastisin */
+        body.sim1-page .plastisin-row .object-card:first-child,
+        body.sim1-page .plastisin-row .object-visual,
+        body.sim1-page .plastisin-row .obj {
+            background-color: #f0f0f0 !important;
+        }
+
+        body.sim1-page .plastisin-row .object-title {
+            background-color: #f0f0f0 !important;
+        }
+
+        /* Container GIF (Kiri) */
+        body.sim1-page .shape-row .object-card:first-child {
+            flex: 1.2;
+            background-color: #ffffff !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.sim1-page .object-title {
+            color: #2c5530;
+            padding: 10px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin: 0 !important;
+        }
+
+        body.sim1-page .object-visual {
+            flex: 1;
+            background-color: #ffffff !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            height: auto !important;
+            /* Timpa height 170px dari css luar */
+            min-height: 250px;
+            cursor: pointer;
+            position: relative;
+            transition: background-color 0.3s ease;
+        }
+
+        body.sim1-page .object-visual:hover {
+            background-color: #f9f9f9 !important;
+        }
+
+        body.sim1-page .plastisin-row .object-visual:hover {
+            background-color: #e8e8e8 !important;
+        }
+
+        body.sim1-page .visual-hint {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            color: #888;
+            pointer-events: none;
+            gap: 5px;
+        }
+
+        body.sim1-page .obj img.active ~ .visual-hint {
+            display: none;
+        }
+
+        body.sim1-page .obj {
+            width: 100% !important;
+            height: auto !important;
+            background-color: #ffffff !important;
+            border: none !important;
+            box-shadow: none !important;
+            filter: none !important;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        body.sim1-page .obj img {
+            max-width: 100% !important;
+            width: auto !important;
+            height: auto !important;
+            display: none;
+            border: none !important;
+            box-shadow: none !important;
+            filter: none !important;
+        }
+
+        body.sim1-page .obj img.active {
+            display: block;
+        }
+
+        /* Kartu Kontrol (Kanan) */
+        body.sim1-page .shape-row .object-card:last-child {
+            flex: 1;
+            padding: 25px;
+            background-color: #f8fbf8 !important;
+            border-radius: 20px;
+            border: 1px solid #eef5ee;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        body.sim1-page .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        body.sim1-page .action-btn {
+            margin: 0 !important;
+            width: 100%;
+        }
+
+        body.sim1-page .note {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            border: 1px solid #eee;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+        }
+
+        body.sim1-page .result-panel {
+            background-color: #ffffff !important;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 40px;
+            border: 1px solid #f0f0f0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        @media (max-width: 768px) {
+            body.sim1-page .shape-row {
+                flex-direction: column;
+            }
+
+            body.sim1-page .shape-row .object-card:last-child {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body class="sim1-page">
+    <header class="simulasi-header">
+        <div class="header-content">
+            <div class="title">
+                <h1>🔬 Simulasi 1: Pengaruh Gaya terhadap Bentuk</h1>
+                <p>Instruksi: “Coba beri gaya pada benda!”</p>
+            </div>
+            <button class="back-btn" onclick="window.location.href='simulasi.html'">Kembali</button>
+        </div>
+    </header>
+
+    <main class="simulasi-main">
+        <div class="simulation-box">
+            <div class="info-panel">
+                <h3>🎮 Aktivitas</h3>
+                <p>Amati beberapa benda: <strong>plastisin</strong>, <strong>balon</strong>, dan
+                    <strong>kertas</strong>. Klik tombol aksi untuk memberi gaya.
+                </p>
+            </div>
+
+            <div class="shape-stage">
+                <!-- OBJEK 1: PLASTISIN -->
+                <div class="shape-row plastisin-row">
+                    <div class="object-card">
+                        <div class="object-title">🟠 Plastisin</div>
+                        <div class="object-visual" onclick="sim1.tekan()">
+                            <div class="obj">
+                                <img id="plastisin" src="asset/plastisin.gif" alt="Plastisin">
+                                <div class="visual-hint">
+                                    <span>👆 Klik untuk mencoba</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="object-card">
+                        <div class="object-title">🧷 Interaksi</div>
+                        <div class="controls">
+                            <button class="action-btn" onclick="sim1.tekan()">✋ Klik “tekan”</button>
+                            <button class="action-btn reset-btn" onclick="sim1.resetPlastisin()">🔄 Reset</button>
+                        </div>
+                        <div class="note mt-sm">
+                            <strong>Petunjuk:</strong> Klik “tekan” → plastisin berubah bentuk.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OBJEK 2: BALON -->
+                <div class="shape-row">
+                    <div class="object-card">
+                        <div class="object-title">🎈 Balon</div>
+                        <div class="object-visual" onclick="sim1.tiup()">
+                            <div class="obj">
+                                <img id="balon" src="asset/balon.gif" alt="Balon">
+                                <div class="visual-hint">
+                                    <span>👆 Klik untuk mencoba</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="object-card">
+                        <div class="object-title">🧷 Interaksi</div>
+                        <div class="controls">
+                            <button class="action-btn" onclick="sim1.tiup()">💨 Klik “tiup”</button>
+                            <button class="action-btn reset-btn" onclick="sim1.resetBalon()">🔄 Reset</button>
+                        </div>
+                        <div class="note mt-sm">
+                            <strong>Petunjuk:</strong> Klik “tiup” → balon membesar.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OBJEK 3: KERTAS -->
+                <div class="shape-row">
+                    <div class="object-card">
+                        <div class="object-title">📄 Kertas</div>
+                        <div class="object-visual" onclick="sim1.remas()">
+                            <div class="obj">
+                                <img id="kertas" src="asset/kertas.gif" alt="Kertas">
+                                <div class="visual-hint">
+                                    <span>👆 Klik untuk mencoba</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="object-card">
+                        <div class="object-title">🧷 Interaksi</div>
+                        <div class="controls">
+                            <button class="action-btn" onclick="sim1.remas()">🤏 Klik “remas”</button>
+                            <button class="action-btn reset-btn" onclick="sim1.resetKertas()">🔄 Reset</button>
+                        </div>
+                        <div class="note mt-sm">
+                            <strong>Petunjuk:</strong> Klik “remas” → kertas kusut.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-panel" id="resultPanel">
+                <h3>💡 Hasil</h3>
+                <div id="resultText" class="result-text">Coba klik tombol aksi pada masing-masing benda.</div>
+            </div>
+
+            <div class="mini-nav">
+                <button class="action-btn reset-btn" onclick="sim1.resetAll()">🔄 Reset Semua</button>
+                <button class="action-btn" onclick="window.location.href='simulasi-gerak.html'">Lanjut ke Simulasi 2
+                    ➡️</button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="simulasi-footer">
+        <p>© 2025 Laboratorium Virtual SD - Simulasi Interaktif</p>
+        <p>Frissenda Septrianur Marinda Karno Putri - 220611100069</p>
+    </footer>
+
+    <div class="music-control" id="musicControl">
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+            <span class="music-icon" id="musicIcon">🔇</span>
+        </button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30" onchange="setVolume(this.value)">
+    </div>
+
+    <audio id="bgMusic" loop preload="auto">
+        <source src="asset/BacksoundVL.mp3" type="audio/mpeg">
+    </audio>
+    <script src="music.js"></script>
+
+    <script>
+        const sim1 = {
+            plastisinEl: null,
+            balonEl: null,
+            kertasEl: null,
+            resultEl: null,
+
+            init() {
+                this.plastisinEl = document.getElementById('plastisin');
+                this.balonEl = document.getElementById('balon');
+                this.kertasEl = document.getElementById('kertas');
+                this.resultEl = document.getElementById('resultText');
+            },
+
+            setResult(text) {
+                if (!this.resultEl) return;
+                this.resultEl.textContent = text;
+            },
+
+            playGif(el) {
+                const currentSrc = el.src;
+                el.src = "";
+                el.src = currentSrc;
+                el.classList.add('active');
+            },
+
+            tekan() {
+                this.playGif(this.plastisinEl);
+                this.setResult('Gaya dapat mengubah bentuk benda.');
+            },
+
+            tiup() {
+                this.playGif(this.balonEl);
+                this.setResult('Gaya dapat mengubah bentuk benda.');
+            },
+
+            remas() {
+                this.playGif(this.kertasEl);
+                this.setResult('Gaya dapat mengubah bentuk benda.');
+            },
+
+            resetPlastisin() { this.plastisinEl.classList.remove('active'); },
+            resetBalon() { this.balonEl.classList.remove('active'); },
+            resetKertas() { this.kertasEl.classList.remove('active'); },
+
+            resetAll() {
+                this.resetPlastisin();
+                this.resetBalon();
+                this.resetKertas();
+                this.setResult('Coba klik tombol aksi pada masing-masing benda.');
+            }
+        };
+
+        window.onload = () => {
+            sim1.init();
+        };
+    </script>
+</body>
+
+</html>

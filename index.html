@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <script src="register-sw.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorium Virtual SD</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Redirect Script -->
+    <script>
+        // Cek jika user belum melihat cover page
+        if (!sessionStorage.getItem('coverShown')) {
+            // Redirect ke cover.html
+            window.location.href = 'cover.html';
+        }
+    </script>
+    <style>
+        /* Sembunyikan konten sementara untuk menghindari flash */
+        body {
+            visibility: hidden;
+        }
+
+        /* Tampilkan setelah redirect check selesai */
+        body.loaded {
+            visibility: visible;
+        }
+
+        /* Tombol profil bulat di kanan atas */
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .profile-btn {
+            width: 52px;
+            height: 52px;
+            border: none;
+            border-radius: 50%;
+            padding: 0;
+            overflow: hidden;
+            background: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .profile-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .profile-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.35rem;
+            flex-shrink: 0;
+        }
+
+        .profile-text {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #2c5530;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+            line-height: 1;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+        }
+
+        .profile-btn:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .profile-btn {
+                width: 46px;
+                height: 46px;
+            }
+
+            .profile-text {
+                font-size: 0.68rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background element lama dinonaktifkan via CSS -->
+    <div class="background">
+        <div class="science-elements">
+            <div class="molecule"></div>
+            <div class="molecule"></div>
+            <div class="molecule"></div>
+        </div>
+    </div>
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>🔬 Laboratorium Virtual SD</h1>
+                <p>Belajar Jenis-Jenis Gaya untuk SD</p>
+            </div>
+            <div class="profile-wrapper">
+                <button class="profile-btn" id="profileBtn" title="Profil" aria-label="Buka profil">
+                    <img src="asset/fotofriss.jpg" alt="Foto Profil">
+                </button>
+                <div class="profile-text">Profile Pengajar</div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-menu">
+        <div class="menu-container">
+            <div class="welcome-message">
+                <h2>Selamat Datang di Laboratorium Virtual SD!</h2>
+                <p>Pilih mode belajar tentang jenis-jenis gaya</p>
+            </div>
+
+            <div class="button-grid">
+                <a href="materi.html" class="menu-btn materi-btn">
+                    <div class="btn-icon">📚</div>
+                    <div class="btn-content">
+                        <h3>MATERI PEMBELAJARAN</h3>
+                        <p>Pelajari jenis-jenis gaya dengan penjelasan lengkap</p>
+                    </div>
+                    <div class="btn-arrow">➡️</div>
+                </a>
+
+                <a href="simulasi.html" class="menu-btn simulasi-btn">
+                    <div class="btn-icon">🔬</div>
+                    <div class="btn-content">
+                        <h3>SIMULASI INTERAKTIF</h3>
+                        <p>Eksperimen virtual dengan berbagai jenis gaya</p>
+                    </div>
+                    <div class="btn-arrow">➡️</div>
+                </a>
+            </div>
+
+            <div class="quick-info">
+                <div class="info-card">
+                    <div class="info-icon">🎯</div>
+                    <p>Kelas IV SD</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon"> 🖥️💻</div>
+                    <p>Bisa di Komputer dan Laptop</p>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">⚡</div>
+                    <p>Pembelajaran Interaktif</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 1. Music Control Button -->
+    <div class="music-control" id="musicControl">
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+            <span class="music-icon" id="musicIcon">🔇</span>
+        </button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30"
+            onchange="setVolume(this.value)">
+    </div>
+
+    <!-- 2. Audio Element -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="asset/BacksoundVL.mp3" type="audio/mpeg">
+        Browser Anda tidak mendukung elemen audio.
+    </audio>
+
+    <!-- 3. JavaScript -->
+    <script src="music.js"></script>
+
+    <footer class="main-footer">
+        <p>© 2025 Laboratorium Virtual SD - Jenis-Jenis Gaya</p>
+    </footer>
+
+    <script>
+        // Tampilkan body setelah semua script selesai
+        document.addEventListener('DOMContentLoaded', function () {
+            document.body.classList.add('loaded');
+
+            const profileBtn = document.getElementById('profileBtn');
+            if (profileBtn) {
+                profileBtn.addEventListener('click', function () {
+                    window.location.href = 'profil.html';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1831 @@
+/* ========================================
+   STYLE SIMULASI - LABORATORIUM VIRTUAL SD
+   Author: Frissenda Septrianur Marinda Karno Putri - 220611100069
+   ======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Calibri', 'Arial', sans-serif;
+    background-image: url('asset/backgroundindex.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    color: #333;
+    line-height: 1.6;
+}
+
+.background, .science-elements, .element {
+    display: none;
+}
+
+/* HEADER */
+.simulasi-header {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    padding: 1rem 2rem;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.title h1 {
+    color: #2c5530;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+}
+
+.title p {
+    color: #2c5530;
+    font-weight: 500;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.back-btn {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(46, 125, 50, 0.9));
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    font-size: 1rem;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.back-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(135deg, rgba(102, 187, 106, 0.95), rgba(56, 142, 60, 0.95));
+}
+
+.back-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* CONTAINER */
+.simulasi-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.simulasi-card {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 2rem;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.simulasi-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.simulation-box {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 2rem;
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+}
+
+/* WELCOME */
+.welcome-message {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.welcome-message h2 {
+    color: #2c5530;
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    text-shadow: 2px 2px 4px rgba(255, 255, 255, 0.8);
+}
+
+.welcome-message p {
+    color: #2c5530;
+    font-size: 1.1rem;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* GAYA GRID */
+.gaya-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem;
+    margin-bottom: 2rem;
+}
+
+.gaya-card {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(46, 125, 50, 0.9));
+    color: white;
+    padding: 2rem;
+    border-radius: 20px;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+    display: block;
+}
+
+.gaya-card:hover {
+    transform: translateY(-10px) scale(1.02);
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    background: linear-gradient(135deg, rgba(102, 187, 106, 0.95), rgba(56, 142, 60, 0.95));
+}
+
+.gaya-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    display: block;
+}
+
+.gaya-card h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.8rem;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.gaya-card p {
+    font-size: 0.95rem;
+    margin-bottom: 1.5rem;
+    opacity: 0.95;
+}
+
+.gaya-assets {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    font-size: 2rem;
+}
+
+/* INFO PANEL */
+.info-panel {
+    background: rgba(76, 175, 80, 0.1);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border-left: 5px solid #4caf50;
+    margin-bottom: 2rem;
+}
+
+.info-panel h3 {
+    color: #2c5530;
+    margin-bottom: 0.8rem;
+    font-size: 1.3rem;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.info-panel p {
+    color: #2c5530;
+    margin: 0.5rem 0;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* SELECTION */
+.surface-selection,
+.object-selection {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.surface-option,
+.object-option {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 3px solid transparent;
+    position: relative;
+    min-width: 200px;
+}
+
+.surface-option:hover,
+.object-option:hover {
+    background: rgba(255, 255, 255, 0.5);
+    transform: translateY(-5px);
+}
+
+.surface-option.selected,
+.object-option.selected {
+    border-color: #4caf50;
+    background: rgba(76, 175, 80, 0.2);
+}
+
+.surface-option img,
+.object-option img {
+    width: 150px;
+    height: 150px;
+    object-fit: cover;
+    border-radius: 10px;
+    margin-bottom: 0.5rem;
+}
+
+.object-option img {
+    width: 100px;
+    height: 100px;
+    object-fit: contain;
+}
+
+.surface-label,
+.object-label {
+    color: #2c5530;
+    font-weight: bold;
+    font-size: 1.1rem;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.selection-indicator {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background: #4caf50;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 1.2rem;
+    display: none;
+}
+
+/* VEHICLE SELECTION (Motor/Mobil) */
+.vehicle-selection {
+    display: flex;
+    gap: 2rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+}
+
+.vehicle-option {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 3px solid transparent;
+    position: relative;
+    min-width: 150px;
+}
+
+.vehicle-option:hover {
+    background: rgba(255, 255, 255, 0.5);
+    transform: translateY(-5px);
+}
+
+.vehicle-option.selected {
+    border-color: #4caf50;
+    background: rgba(76, 175, 80, 0.2);
+}
+
+.vehicle-img {
+    width: 120px;
+    height: 80px;
+    object-fit: contain;
+    margin-bottom: 0.5rem;
+}
+
+.vehicle-label {
+    color: #2c5530;
+    font-weight: bold;
+    font-size: 1rem;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* Update .mobil class untuk support motor */
+.mobil {
+    position: absolute;
+    bottom: 30px;
+    left: 50px;
+    width: 120px;  /* Default untuk mobil */
+    transition: left 0.5s ease;
+    z-index: 20;
+}
+
+.mobil.motor {
+    width: 100px;  /* Motor lebih kecil */
+}
+
+.mobil img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+}
+
+/* Responsive untuk vehicle */
+@media (max-width: 480px) {
+    .vehicle-selection {
+        flex-direction: column;
+        align-items: center;
+    }
+    .vehicle-option {
+        width: 100%;
+        max-width: 250px;
+    }
+    .vehicle-img {
+        width: 100px;
+        height: 70px;
+    }
+    .mobil.motor {
+        width: 90px;
+    }
+}
+
+/* SIMULATION AREA */
+.simulation-area {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    padding: 2rem;
+    min-height: 520px;
+    position: relative;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    overflow: visible;
+    margin-bottom: 2rem;
+}
+
+/* GAYA GESEK */
+.gesek-area {
+    position: relative;
+    overflow: hidden;
+    min-height: 460px;
+    --surface-bottom: 0px;
+    --surface-height: 260px;
+    --wheel-contact-offset: 12px;
+}
+
+.surface-background {
+    width: 100%;
+    height: var(--surface-height);
+    position: absolute;
+    bottom: var(--surface-bottom);
+    left: 0;
+    z-index: 10;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 0;
+}
+
+.gesek-area.has-surface .surface-background {
+    /* clip-path: polygon(0% 0%, 100% 100%, 0% 100%); - Dihapus agar gambar utuh */
+}
+
+.surface-bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    object-position: center;
+    display: block;
+}
+
+.mobil {
+    position: absolute;
+    /* Ban kendaraan menyentuh permukaan atas aspal/tanah */
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 102px);
+    left: 50px;
+    width: 120px;
+    transition: left 0.5s ease, bottom 0.5s ease, transform 0.5s ease;
+    z-index: 20;
+}
+
+.gesek-area.is-running .mobil {
+    transition: none !important;
+}
+
+.mobil.motor {
+    width: 100px;
+    /* Motor sedikit lebih rendah agar roda terlihat menapak */
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 98px);
+}
+
+/* Kalibrasi khusus tiap permukaan agar kendaraan tidak mengambang */
+.gesek-area[data-surface="tanah"] .mobil {
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 134px);
+}
+
+.gesek-area[data-surface="tanah"] .mobil.motor {
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 145px);
+}
+
+/* Garis Jarak (Trail jejak pergerakan) */
+.garis-jarak {
+    position: absolute;
+    left: 50px; /* Sama dengan posisi awal kendaraan */
+    width: 0px;
+    height: 4px;
+    background: transparent;
+    border-bottom: 4px dashed #ff5722;
+    z-index: 25;
+    opacity: 0;
+    /* mobil di aspal: bottom 68px → garis sedikit di bawahnya */
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 106px);
+}
+
+.gesek-area.is-running .garis-jarak,
+.gesek-area.has-run .garis-jarak {
+    opacity: 1;
+}
+
+/* motor di aspal: bottom 72px → garis sedikit di bawahnya */
+.gesek-area.motor-active .garis-jarak {
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 102px);
+}
+
+/* mobil di tanah: bottom 36px → garis sedikit di bawahnya */
+.gesek-area[data-surface="tanah"] .garis-jarak {
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 138px);
+}
+
+/* motor di tanah: bottom 25px → garis sedikit di bawahnya */
+.gesek-area[data-surface="tanah"].motor-active .garis-jarak {
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 149px);
+}
+
+.mobil img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.28));
+}
+
+.finish-line {
+    position: absolute;
+    right: 50px;
+    bottom: calc(var(--surface-bottom) + var(--surface-height) - 12px);
+    background: linear-gradient(135deg, #000, #333);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    z-index: 15;
+}
+
+/* GAYA OTOT */
+.otot-area {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 50px;
+    min-height: 350px;
+}
+
+.push-container {
+    display: flex;
+    align-items: flex-end;
+    transition: all 0.5s ease;
+}
+
+.manusia {
+    width: 100px;
+    margin-right: -20px;
+}
+
+.manusia img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+}
+
+.manusia.walking {
+    animation: walk 0.5s infinite alternate;
+}
+
+@keyframes walk {
+    from { transform: rotate(-5deg); }
+    to { transform: rotate(5deg); }
+}
+
+.meja {
+    width: 150px;
+}
+
+.meja img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+}
+
+.force-arrow {
+    position: absolute;
+    top: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: all 0.3s ease;
+    text-align: center;
+    z-index: 20;
+}
+
+.force-arrow span {
+    display: block;
+    background: rgba(76, 175, 80, 0.9);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.force-arrow .arrow {
+    font-size: 2rem;
+    color: #4caf50;
+}
+
+/* GAYA MAGNET */
+.magnet-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2rem;
+    min-height: 350px;
+    position: relative;
+}
+
+.magnet-fixed {
+    text-align: center;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+}
+
+.magnet-fixed img {
+    width: 150px;
+    height: auto;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+}
+
+.magnet-label {
+    color: #2c5530;
+    font-weight: bold;
+    margin-top: 0.5rem;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.test-object {
+    text-align: center;
+    flex-shrink: 0;
+    transition: all 0.5s ease;
+    position: relative;
+    z-index: 10;
+}
+
+.test-object img {
+    width: 100px;
+    height: auto;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+}
+
+.attraction-line {
+    position: absolute;
+    top: 50%;
+    left: 20%;
+    right: 20%;
+    height: 4px;
+    background: linear-gradient(90deg, transparent, #4caf50, transparent);
+    transform: translateY(-50%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 5;
+}
+
+.line-dots {
+    display: flex;
+    justify-content: space-around;
+    width: 100%;
+}
+
+.line-dots span {
+    color: #4caf50;
+    font-size: 1.5rem;
+    animation: pulse 0.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+/* Vibrating animation for repel */
+.vibrating {
+    animation: vibrate-anim 0.1s linear infinite;
+}
+@keyframes vibrate-anim {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(0); }
+    75% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+}
+
+@keyframes bounceLeft {
+    from { transform: translateX(0);     opacity: 1; }
+    to   { transform: translateX(-10px); opacity: 0.6; }
+}
+@keyframes bounceRight {
+    from { transform: translateX(0);    opacity: 1; }
+    to   { transform: translateX(10px); opacity: 0.6; }
+}
+
+/* Panah Kiri (Muncul di atas dan bawah Magnet 1, masing-masing 2 panah) */
+.magnet-fixed.vibrating::before,
+.magnet-fixed.vibrating::after {
+    content: '';
+    position: absolute;
+    left: -20px; /* Letak di sebelah kiri magnet */
+    width: 40px;
+    height: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cpolygon points='0,20 40,0 40,12 100,12 100,28 40,28 40,40' fill='%23c62828'/%3E%3Cpolygon points='0,60 40,40 40,52 100,52 100,68 40,68 40,80' fill='%23c62828'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
+    animation: bounceLeft 0.3s ease-in-out infinite alternate;
+    z-index: 50;
+}
+.magnet-fixed.vibrating::before { top: -25px; }
+.magnet-fixed.vibrating::after { bottom: -5px; } /* Atur posisi agar di atas/bawah gambar magnet */
+
+/* Panah Kanan (Muncul di atas dan bawah Magnet 2 / Benda, masing-masing 2 panah) */
+.test-object.vibrating::before,
+.test-object.vibrating::after {
+    content: '';
+    position: absolute;
+    right: -20px; /* Letak di sebelah kanan magnet */
+    width: 40px;
+    height: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'%3E%3Cpolygon points='100,20 60,0 60,12 0,12 0,28 60,28 60,40' fill='%23c62828'/%3E%3Cpolygon points='100,60 60,40 60,52 0,52 0,68 60,68 60,80' fill='%23c62828'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-size: contain;
+    animation: bounceRight 0.3s ease-in-out infinite alternate;
+    z-index: 50;
+}
+.test-object.vibrating::before { top: -25px; }
+.test-object.vibrating::after { bottom: -5px; }
+
+/* Garis Medan Magnet Tolakan */
+.field-lines-repel {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 65%;
+    height: auto;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 8;
+}
+
+/* GAYA GRAVITASI */
+.gravity-area {
+    position: relative;
+    min-height: 480px;
+}
+
+.tree-container {
+    position: relative;
+    width: 100%;
+    height: 380px;
+    margin-bottom: 1rem;
+}
+
+.tree-img {
+    width: 380px;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+}
+
+.fruit {
+    position: absolute;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 10;
+}
+
+.fruit.on-tree {
+    animation: sway 3s infinite ease-in-out;
+}
+
+@keyframes sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+}
+
+.fruit-emoji {
+    font-size: 3.5rem;
+    display: block;
+    filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.3));
+    transition: all 0.3s ease;
+}
+
+.fruit:hover .fruit-emoji {
+    transform: scale(1.2);
+}
+
+.fruit.falling {
+    animation: fall 1.5s ease-in forwards;
+}
+
+.fruit.fallen {
+    top: 350px !important;
+    animation: none;
+    cursor: default;
+}
+
+@keyframes fall {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+    100% {
+        transform: translateY(280px) rotate(360deg);
+        opacity: 0.9;
+    }
+}
+
+.ground {
+    width: 100%;
+    height: 80px;
+    background: linear-gradient(to bottom, #8B7355, #654321);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1rem;
+    position: relative;
+}
+
+.ground-label {
+    color: white;
+    font-weight: bold;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    margin-bottom: 0.5rem;
+}
+
+.fallen-fruits {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.fallen-fruit {
+    font-size: 2rem;
+    animation: bounce 0.5s ease;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.gravity-arrow {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;
+    z-index: 20;
+}
+
+.arrow-text {
+    background: rgba(76, 175, 80, 0.9);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: bold;
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.arrow-line {
+    font-size: 3rem;
+    color: #4caf50;
+    line-height: 1;
+}
+
+/* GAYA PEGAS */
+.pegas-area {
+    position: relative;
+    padding: 2rem;
+    min-height: 480px;
+}
+
+.trampolin-container {
+    position: relative;
+    margin: 0 auto;
+    transition: all 0.3s ease;
+    text-align: center;
+}
+
+.trampolin-container.pressed {
+    transform: scaleY(0.7);
+}
+
+.trampolin-img {
+    width: 350px;
+    height: auto;
+    filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+}
+
+.trampolin-label {
+    text-align: center;
+    color: #2c5530;
+    font-weight: bold;
+    margin-top: 0.5rem;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.manusia-lompat {
+    position: absolute;
+    bottom: 180px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    transition: all 0.3s ease;
+    z-index: 20;
+}
+
+.manusia-lompat img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+}
+
+.manusia-lompat.jumping {
+    animation: jump 1s ease-out;
+}
+
+@keyframes jump {
+    0%, 100% {
+        bottom: 180px;
+        transform: translateX(-50%) rotate(0deg);
+    }
+    50% {
+        bottom: 380px;
+        transform: translateX(-50%) rotate(10deg);
+    }
+}
+
+.jump-counter {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(76, 175, 80, 0.9);
+    color: white;
+    padding: 0.8rem 1.5rem;
+    border-radius: 30px;
+    font-weight: bold;
+    font-size: 1.2rem;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    z-index: 30;
+}
+
+#jumpCount {
+    font-size: 1.5rem;
+    color: #fff;
+}
+
+.force-indicator {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    padding: 1rem;
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 30;
+}
+
+.force-bar {
+    width: 150px;
+    height: 20px;
+    background: linear-gradient(90deg, #4caf50, #8bc34a);
+    border-radius: 10px;
+    transition: width 0.3s ease;
+    margin-bottom: 0.5rem;
+}
+
+#forceText {
+    color: #2c5530;
+    font-weight: bold;
+    font-size: 0.9rem;
+}
+
+/* ========================================
+   BACKGROUND MUSIC CONTROL
+   ======================================== */
+.music-control {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    z-index: 9999;
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    padding: 0.8rem 1.2rem;
+    border-radius: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+}
+
+.music-control:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.music-btn {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(46, 125, 50, 0.9));
+    color: white;
+    border: none;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+}
+
+.music-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(135deg, rgba(102, 187, 106, 0.95), rgba(56, 142, 60, 0.95));
+}
+
+.volume-slider {
+    width: 80px;
+    height: 6px;
+    -webkit-appearance: none;
+    appearance: none;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+}
+
+.volume-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(46, 125, 50, 0.9));
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+@media (max-width: 480px) {
+    .music-control {
+        bottom: 10px;
+        right: 10px;
+        padding: 0.6rem 1rem;
+    }
+    .music-btn {
+        width: 40px;
+        height: 40px;
+    }
+    .volume-slider {
+        width: 60px;
+    }
+}
+/* CONTROL PANEL */
+.control-panel {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin: 2rem 0;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    background: linear-gradient(135deg, rgba(76, 175, 80, 0.9), rgba(46, 125, 50, 0.9));
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: bold;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.action-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    background: linear-gradient(135deg, rgba(102, 187, 106, 0.95), rgba(56, 142, 60, 0.95));
+}
+
+.action-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.action-btn.reset-btn {
+    background: rgba(255, 255, 255, 0.3);
+    color: #2c5530;
+}
+
+.action-btn.reset-btn:hover {
+    background: rgba(255, 255, 255, 0.5);
+}
+
+/* RESULT PANEL */
+.result-panel {
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+.result-panel h3 {
+    color: #2c5530;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.result-text {
+    color: #2c5530;
+    line-height: 1.8;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.result-item {
+    background: rgba(255, 255, 255, 0.5);
+    padding: 1.5rem;
+    border-radius: 10px;
+    line-height: 1.8;
+}
+
+.result-item.success {
+    background: rgba(76, 175, 80, 0.2);
+    border-left: 4px solid #4caf50;
+}
+
+.result-item.fail {
+    background: rgba(244, 67, 54, 0.2);
+    border-left: 4px solid #f44336;
+}
+
+.highlight {
+    background: rgba(76, 175, 80, 0.3);
+    padding: 0.2rem 0.5rem;
+    border-radius: 5px;
+    font-weight: bold;
+    color: #2c5530;
+}
+
+/* EXPLANATION PANEL */
+.explanation-panel {
+    background: rgba(76, 175, 80, 0.1);
+    border-radius: 15px;
+    padding: 2rem;
+    border-left: 5px solid #4caf50;
+}
+
+.explanation-panel h3 {
+    color: #2c5530;
+    margin-bottom: 1rem;
+    font-size: 1.4rem;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.explanation-panel p {
+    color: #2c5530;
+    line-height: 1.8;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* FOOTER */
+.simulasi-footer {
+    background: rgba(255, 255, 255, 0.2);
+    text-align: center;
+    padding: 1.5rem;
+    margin-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
+}
+
+.simulasi-footer p {
+    color: #2c5530;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+    body {
+        background-attachment: scroll;
+    }
+
+    .simulasi-main,
+    .simulasi-container {
+        padding: 1.25rem;
+    }
+
+    .simulation-box,
+    .simulasi-card {
+        padding: 1.5rem;
+        border-radius: 16px;
+    }
+
+    .simulation-area {
+        min-height: 350px;
+        padding: 1.25rem;
+    }
+    
+    .tree-img,
+    .trampolin-img {
+        width: 280px;
+    }
+}
+
+@media (max-width: 768px) {
+    .header-content {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+
+    .simulasi-header {
+        padding: 0.85rem 1rem;
+    }
+
+    .title h1 {
+        font-size: 1.5rem;
+    }
+
+    .title p {
+        font-size: 0.95rem;
+    }
+
+    .simulasi-main,
+    .simulasi-container {
+        padding: 1rem;
+    }
+
+    .simulation-box,
+    .simulasi-card {
+        padding: 1.1rem;
+    }
+
+    .gaya-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .surface-selection,
+    .object-selection {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 0.8rem;
+    }
+
+    .vehicle-selection {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 0.8rem;
+    }
+
+    .surface-option,
+    .object-option,
+    .vehicle-option {
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        padding: 1rem;
+    }
+
+    .magnet-area {
+        flex-direction: column;
+        gap: 2rem;
+        align-items: center;
+    }
+
+    .control-panel {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .action-btn {
+        width: 100%;
+        max-width: 360px;
+        padding: 0.9rem 1rem;
+        font-size: 1rem;
+    }
+
+    .simulation-area {
+        padding: 1rem;
+        min-height: 280px;
+    }
+
+    .gravity-arrow {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        margin-top: 1rem;
+    }
+
+    .jump-counter,
+    .force-indicator {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        margin-bottom: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .simulasi-header {
+        padding: 0.75rem 0.8rem;
+    }
+
+    .title h1 {
+        font-size: 1.3rem;
+    }
+
+    .title p {
+        font-size: 0.9rem;
+    }
+
+    .gaya-icon {
+        font-size: 3rem;
+    }
+
+    .gaya-card h3 {
+        font-size: 1.2rem;
+    }
+
+    .gaya-card p {
+        font-size: 0.85rem;
+    }
+
+    .simulasi-main,
+    .simulasi-container {
+        padding: 0.75rem;
+    }
+
+    .simulation-box,
+    .simulasi-card {
+        padding: 0.85rem;
+        border-radius: 14px;
+    }
+
+    .info-panel,
+    .result-panel,
+    .explanation-panel {
+        padding: 0.9rem;
+    }
+
+    .info-panel h3,
+    .result-panel h3,
+    .explanation-panel h3 {
+        font-size: 1.05rem;
+    }
+
+    .surface-selection,
+    .object-selection,
+    .vehicle-selection {
+        grid-template-columns: 1fr;
+    }
+
+    .surface-option img,
+    .object-option img {
+        width: 86px;
+        height: 86px;
+    }
+
+    .mobil {
+        width: 80px;
+        bottom: 20px;
+    }
+
+    .manusia,
+    .manusia-lompat {
+        width: 70px;
+    }
+
+    .meja {
+        width: 100px;
+    }
+
+    .fruit-emoji {
+        font-size: 2.5rem;
+    }
+
+    .fallen-fruit {
+        font-size: 1.5rem;
+    }
+
+    .back-btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+    .music-control {
+        right: 8px;
+        bottom: 8px;
+        padding: 0.45rem 0.7rem;
+        gap: 0.55rem;
+    }
+
+    .music-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    .volume-slider {
+        width: 52px;
+    }
+}
+
+/* UTILITY */
+.hidden {
+    display: none !important;
+}
+
+.visible {
+    display: block !important;
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.loading {
+    opacity: 0.5;
+    pointer-events: none;
+}
+
+@media print {
+    .simulasi-header,
+    .control-panel,
+    .back-btn {
+        display: none;
+    }
+
+    .simulation-box {
+        box-shadow: none;
+        border: 1px solid #000;
+    }
+}
+
+/* ========================================
+   SIMULASI PENGARUH GAYA (Sim 1–3)
+   (Namespaced supaya tidak bentrok)
+   ======================================== */
+
+/* Utilities kecil untuk halaman baru */
+.mt-sm { margin-top: 0.75rem !important; }
+
+.mini-nav {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 1rem;
+}
+
+/* ---------- Simulasi 1: Bentuk ---------- */
+body.sim1-page .shape-stage {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+body.sim1-page .shape-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-items: center;
+}
+
+body.sim1-page .object-card {
+    background: rgba(255,255,255,0.35);
+    border: 2px solid rgba(44,85,48,0.18);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+}
+
+body.sim1-page .object-title {
+    color: #2c5530;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+body.sim1-page .object-visual {
+    height: 170px;
+    display: grid;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.25));
+    border: 2px dashed rgba(44,85,48,0.18);
+    position: relative;
+    overflow: hidden;
+}
+
+body.sim1-page .obj {
+    width: 90px;
+    height: 90px;
+    transition: transform 420ms ease, border-radius 420ms ease, width 420ms ease, height 420ms ease, filter 420ms ease;
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,0.18));
+}
+
+body.sim1-page .plastisin {
+    background: radial-gradient(circle at 30% 30%, #ffce54, #ff8f00);
+    border-radius: 22px;
+}
+body.sim1-page .plastisin.tekan {
+    width: 120px;
+    height: 60px;
+    border-radius: 28px;
+    transform: translateY(10px);
+}
+
+body.sim1-page .balon {
+    background: radial-gradient(circle at 30% 30%, #ff8a80, #ff1744);
+    border-radius: 50%;
+    position: relative;
+}
+body.sim1-page .balon::after {
+    content: '';
+    position: absolute;
+    bottom: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 20px;
+    background: rgba(0,0,0,0.15);
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+}
+body.sim1-page .balon.tiup { transform: scale(1.45); }
+
+body.sim1-page .kertas {
+    background: linear-gradient(135deg, #ffffff, #e3f2fd);
+    border-radius: 10px;
+    border: 2px solid rgba(0,0,0,0.12);
+    position: relative;
+}
+body.sim1-page .kertas::before {
+    content: '';
+    position: absolute;
+    inset: 12px;
+    border-radius: 8px;
+    border: 1px dashed rgba(0,0,0,0.18);
+}
+body.sim1-page .kertas.remas {
+    transform: rotate(-8deg) scale(0.95);
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,0.18)) contrast(1.05);
+    border-radius: 26px;
+}
+
+body.sim1-page .controls {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+}
+
+body.sim1-page .note {
+    background: rgba(255,255,255,0.6);
+    border: 2px solid rgba(76,175,80,0.25);
+    border-radius: 14px;
+    padding: 0.9rem 1rem;
+}
+
+body.sim1-page .note strong { color: #2c5530; }
+
+@media (max-width: 860px) {
+    body.sim1-page .shape-row { grid-template-columns: 1fr; }
+    body.sim1-page .controls { justify-content: center; }
+}
+
+/* ---------- Simulasi 2: Gerak ---------- */
+body.sim2-page .motion-stage {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+body.sim2-page .arena {
+    background: rgba(255,255,255,0.35);
+    border: 2px solid rgba(44,85,48,0.18);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+body.sim2-page .track {
+    position: relative;
+    height: 220px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.25));
+    border: 2px dashed rgba(44,85,48,0.18);
+    overflow: hidden;
+}
+
+body.sim2-page .sim2-ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 55px;
+    background: linear-gradient(180deg, #a5d6a7, #66bb6a);
+}
+
+body.sim2-page .lane-label {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    background: rgba(255,255,255,0.8);
+    border: 1px solid rgba(0,0,0,0.1);
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+    font-weight: 800;
+    color: #2c5530;
+    font-size: 0.9rem;
+}
+
+body.sim2-page .obj-row {
+    position: relative;
+    height: 110px;
+}
+
+body.sim2-page .obj-row + .obj-row {
+    border-top: 1px dashed rgba(44,85,48,0.18);
+}
+
+body.sim2-page .object {
+    position: absolute;
+    left: 24px;
+    bottom: 18px;
+    width: 72px;
+    height: 72px;
+    display: grid;
+    place-items: center;
+    transition: transform 120ms ease;
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,0.18));
+    user-select: none;
+    touch-action: none;
+}
+
+body.sim2-page .bola {
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #90caf9, #1e88e5);
+    border: 2px solid rgba(0,0,0,0.12);
+}
+
+body.sim2-page .sim2-mobil {
+    width: 92px;
+    height: 56px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ffcc80, #fb8c00);
+    border: 2px solid rgba(0,0,0,0.12);
+    position: absolute;
+}
+
+body.sim2-page .sim2-mobil::before {
+    content: '';
+    position: absolute;
+    left: 10px;
+    top: -16px;
+    width: 44px;
+    height: 28px;
+    border-radius: 12px 12px 8px 8px;
+    background: rgba(255,255,255,0.55);
+    border: 2px solid rgba(0,0,0,0.08);
+}
+
+body.sim2-page .wheel {
+    position: absolute;
+    bottom: -10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #263238;
+    box-shadow: inset 0 0 0 4px rgba(255,255,255,0.18);
+}
+body.sim2-page .wheel.w1 { left: 12px; }
+body.sim2-page .wheel.w2 { right: 12px; }
+
+body.sim2-page .panel {
+    background: rgba(255,255,255,0.35);
+    border: 2px solid rgba(44,85,48,0.18);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+}
+
+body.sim2-page .panel h3 {
+    margin-top: 0;
+    color: #2c5530;
+}
+
+body.sim2-page .segmented {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0.5rem 0 1rem;
+}
+body.sim2-page .segmented button { flex: 1 1 120px; }
+
+body.sim2-page .hint {
+    background: rgba(255,255,255,0.65);
+    border: 2px solid rgba(76,175,80,0.22);
+    border-radius: 14px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 980px) {
+    body.sim2-page .motion-stage { grid-template-columns: 1fr; }
+}
+
+/* ---------- Simulasi 3: Arah ---------- */
+body.sim3-page .direction-stage {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 1rem;
+    align-items: start;
+}
+
+body.sim3-page .field {
+    background: rgba(255,255,255,0.35);
+    border: 2px solid rgba(44,85,48,0.18);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+body.sim3-page .pitch {
+    position: relative;
+    height: 280px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.55), rgba(255,255,255,0.22));
+    border: 2px dashed rgba(44,85,48,0.18);
+    overflow: hidden;
+}
+
+body.sim3-page .lane {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 6px;
+    background: repeating-linear-gradient(
+        90deg,
+        rgba(44,85,48,0.35) 0px,
+        rgba(44,85,48,0.35) 14px,
+        rgba(44,85,48,0.08) 14px,
+        rgba(44,85,48,0.08) 26px
+    );
+    opacity: 0.5;
+}
+
+body.sim3-page .ball {
+    position: absolute;
+    left: 28px;
+    top: 50%;
+    transform: translate(0, -50%);
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #ffffff, #b39ddb, #5e35b1);
+    border: 2px solid rgba(0,0,0,0.12);
+    filter: drop-shadow(0 10px 12px rgba(0,0,0,0.18));
+    will-change: transform;
+}
+
+body.sim3-page .indicator {
+    position: absolute;
+    inset: 14px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.65);
+    border: 1px solid rgba(0,0,0,0.08);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    align-content: start;
+}
+
+body.sim3-page .tap-card {
+    border-radius: 14px;
+    border: 2px solid rgba(44,85,48,0.15);
+    background: rgba(255,255,255,0.75);
+    padding: 0.75rem;
+}
+
+body.sim3-page .tap-card h4 {
+    margin: 0 0 0.35rem 0;
+    color: #2c5530;
+}
+
+body.sim3-page .tap-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+body.sim3-page .tap-card--wide { grid-column: 1 / -1; }
+body.sim3-page .tap-actions--row { flex-direction: row; flex-wrap: wrap; }
+
+body.sim3-page .panel {
+    background: rgba(255,255,255,0.35);
+    border: 2px solid rgba(44,85,48,0.18);
+    border-radius: 16px;
+    padding: 1rem;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.08);
+}
+
+body.sim3-page .panel h3 {
+    margin-top: 0;
+    color: #2c5530;
+}
+
+body.sim3-page .hint {
+    background: rgba(255,255,255,0.65);
+    border: 2px solid rgba(76,175,80,0.22);
+    border-radius: 14px;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 1020px) {
+    body.sim3-page .direction-stage { grid-template-columns: 1fr; }
+    body.sim3-page .indicator { grid-template-columns: 1fr; }
+}

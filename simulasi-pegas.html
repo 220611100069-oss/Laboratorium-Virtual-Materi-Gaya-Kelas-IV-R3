@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <script src="register-sw.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Gaya Pegas - Laboratorium Virtual</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-simulasi.css">
+    <style>
+        body { visibility: hidden; }
+        body.loaded { visibility: visible; }
+        
+        /* Selection Panel Styles */
+        .draggable-item { cursor: grab; touch-action: none; }
+        .draggable-item:active { cursor: grabbing; transform: scale(0.95); }
+        .drag-clone {
+            position: fixed; z-index: 9999; pointer-events: none;
+            transform: translate(-50%, -50%);
+            opacity: 0.8;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.4));
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .pegas-selection {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .pegas-option {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            min-width: 180px;
+            max-width: 220px;
+        }
+        
+        .pegas-option:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateY(-5px);
+        }
+        
+        .pegas-option.selected {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+        
+        .pegas-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+        
+        .pegas-label {
+            color: #2c5530;
+            font-weight: bold;
+            font-size: 1.1rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .selection-indicator {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4caf50;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            display: none;
+        }
+        
+        /* Simulation Areas */
+        .simulation-content {
+            display: none;
+        }
+        
+        .simulation-content.active {
+            display: block;
+        }
+        
+        /* Trampolin Styles */
+        .trampolin-area {
+            position: relative;
+            padding: 2rem;
+            min-height: 480px;
+        }
+        
+        .trampolin-container {
+            position: absolute;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            margin: 0;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .trampolin-container.pressed {
+            transform: translateX(-50%);
+        }
+        
+        .trampolin-img {
+            width: 350px;
+            height: auto;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+        }
+        
+        .trampolin-label {
+            text-align: center;
+            color: #2c5530;
+            font-weight: bold;
+            margin-top: 0.5rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .manusia-lompat {
+            position: absolute;
+            bottom: 205px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            transition: all 0.3s ease;
+            z-index: 20;
+        }
+        
+        .manusia-lompat img {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.3));
+        }
+        
+        .manusia-lompat.jumping {
+            animation: jump 1s ease-out;
+        }
+        
+        @keyframes jump {
+            0%, 100% {
+                bottom: 205px;
+                transform: translateX(-50%) rotate(0deg);
+            }
+            50% {
+                bottom: 360px;
+                transform: translateX(-50%) rotate(10deg);
+            }
+        }
+        
+        .jump-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(76, 175, 80, 0.9);
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            z-index: 30;
+        }
+        
+        #jumpCount {
+            font-size: 1.5rem;
+            color: #fff;
+        }
+        
+        .force-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 1rem;
+            border-radius: 10px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 30;
+        }
+        
+        .force-bar {
+            width: 150px;
+            height: 20px;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+            margin-bottom: 0.5rem;
+        }
+        
+        #forceText {
+            color: #2c5530;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        /* Ketapel/Slingshot Styles */
+        #slingshot-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 1rem 0;
+        }
+        
+        .slingshot-frame {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 140px;
+            background: #795548;
+            border-radius: 4px;
+            z-index: 1;
+        }
+        .slingshot-frame::before, .slingshot-frame::after {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            width: 12px;
+            height: 70px;
+            background: #795548;
+            border-radius: 4px;
+        }
+        .slingshot-frame::before { left: -18px; transform: rotate(-25deg); }
+        .slingshot-frame::after  { right: -18px; transform: rotate(25deg); }
+        
+        .slingshot-anchor {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: #3e2723;
+            border-radius: 50%;
+            z-index: 2;
+        }
+        
+        .slingshot-band {
+            position: absolute;
+            height: 5px;
+            background: #263238;
+            border-radius: 3px;
+            transform-origin: 0 50%;
+            z-index: 1;
+        }
+        
+        #slingshot-pouch {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            background: #455a64;
+            border-radius: 50%;
+            cursor: grab;
+            z-index: 3;
+            box-shadow: inset 0 0 6px rgba(0,0,0,0.4);
+        }
+        #slingshot-pouch:active { cursor: grabbing; }
+        
+        #slingshot-projectile {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #607d8b;
+            border-radius: 50%;
+            z-index: 4;
+            pointer-events: none;
+            box-shadow: inset -2px -2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .slingshot-ground {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 40px;
+            background: #8d6e63;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .slingshot-instruction {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255,255,255,0.9);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #37474f;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 5;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .pegas-selection {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .pegas-option {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .trampolin-img {
+                width: 280px;
+            }
+            
+            .manusia-lompat {
+                width: 80px;
+                bottom: 180px;
+            }
+            
+            #slingshot-container {
+                height: 350px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .trampolin-img {
+                width: 220px;
+            }
+            
+            .manusia-lompat {
+                width: 60px;
+                bottom: 165px;
+            }
+            
+            #slingshot-container {
+                height: 300px;
+            }
+            
+            .jump-counter,
+            .force-indicator {
+                position: relative;
+                top: auto;
+                left: auto;
+                right: auto;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="simulasi-header">
+        <div class="header-content">
+            <div class="title">
+                <h1>🌀 Simulasi Gaya Pegas</h1>
+                <p>Simulasi Ketapel - Tarik dan lepaskan untuk melihat gaya pegas!</p>
+            </div>
+            <button class="back-btn" onclick="kembaliKeSimulasi()">Kembali</button>
+        </div>
+    </header>
+
+    <main class="simulasi-main">
+        <div class="simulation-box">
+            <div class="info-panel">
+                <h3>Petunjuk:</h3>
+                <p>1️⃣ <strong>Klik &amp; tarik</strong> batu ke belakang untuk meregangkan karet ketapel.</p>
+                <p>2️⃣ <strong>Lepaskan</strong> untuk melihat batu terlontar!</p>
+                <p>3️⃣ Amati bagaimana gaya pegas bekerja pada ketapel!</p>
+            </div>
+
+            <!-- Selection Panel: DISEMBUNYIKAN, hanya ketapel yang dipakai -->
+            <div class="pegas-selection" style="display: none;">
+                <div class="pegas-option draggable-item" data-value="trampolin" id="itemTrampolin">
+                    <img src="asset/trampolin.png" alt="Trampolin" class="pegas-icon" style="height: 60px; width: auto; margin: 0 auto 0.5rem; display: block;" draggable="false">
+                    <div class="pegas-label" draggable="false">Trampolin</div>
+                    <div class="selection-indicator" id="indicatorTrampolin">✓</div>
+                </div>
+                <div class="pegas-option draggable-item" data-value="manusia" id="itemManusia">
+                    <img src="asset/manusialompat.png" alt="Orang" class="pegas-icon" style="height: 60px; width: auto; margin: 0 auto 0.5rem; display: block;" draggable="false">
+                    <div class="pegas-label" draggable="false">Orang</div>
+                    <div class="selection-indicator" id="indicatorManusia">✓</div>
+                </div>
+                <div class="pegas-option draggable-item" data-value="ketapel" id="itemKetapel">
+                    <span class="pegas-icon" draggable="false">🪄</span>
+                    <div class="pegas-label" draggable="false">Ketapel</div>
+                    <div class="selection-indicator" id="indicatorKetapel">✓</div>
+                </div>
+                <div class="pegas-option draggable-item" data-value="batu" id="itemBatu">
+                    <span class="pegas-icon" draggable="false">🪨</span>
+                    <div class="pegas-label" draggable="false">Batu</div>
+                    <div class="selection-indicator" id="indicatorBatu">✓</div>
+                </div>
+            </div>
+
+            <!-- Drop Area Container -->
+            <div id="dropArea" style="position: relative; min-height: 480px; background: #fff; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 2rem;">
+                <div id="surfacePlaceholder" style="display: none;"></div>
+
+            <!-- Trampolin Simulation -->
+            <div class="simulation-content" id="trampolinContent" style="position: relative; z-index: 2;">
+                <div class="info-panel">
+                    <p><strong>🤸 Trampolin:</strong> Klik trampolin untuk melompat berkali-kali!</p>
+                </div>
+                
+                <div class="simulation-area pegas-area" style="cursor: pointer;" onclick="mulaiAtauTambahLompat()">
+                    <div class="manusia-lompat" id="manusia">
+                        <img src="asset/manusialompat.png" alt="Manusia Lompat" draggable="false">
+                    </div>
+                    <div class="trampolin-container" id="trampolin">
+                        <img src="asset/trampolin.png" alt="Trampolin" class="trampolin-img" draggable="false">
+                        <div class="trampolin-label">🏀 Trampolin (Pegas)</div>
+                    </div>
+                    <div class="jump-counter" id="jumpCounter">
+                        <span>Lompatan: </span><span id="jumpCount">0</span>
+                    </div>
+                    <div class="force-indicator" id="forceIndicator">
+                        <div class="force-bar" id="forceBar"></div>
+                        <span id="forceText">0%</span>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <button class="action-btn reset-btn" onclick="resetSimulasi()">🔄 Reset Aktivitas</button>
+                </div>
+            </div>
+
+            <!-- Ketapel Simulation (langsung aktif) -->
+            <div class="simulation-content active" id="ketapelContent" style="position: relative; z-index: 2;">
+                <div class="info-panel">
+                    <p><strong>🪄 Ketapel:</strong> Klik & tarik batu ke belakang, lalu lepaskan untuk menembak!</p>
+                </div>
+                
+                <div class="simulation-area pegas-area">
+                    <div id="slingshot-container">
+                        <div class="slingshot-instruction">🖱️ Klik & tarik batu untuk menembak!</div>
+                        <div class="slingshot-frame"></div>
+                        <div class="slingshot-anchor" id="anchor-left"></div>
+                        <div class="slingshot-anchor" id="anchor-right"></div>
+                        <div class="slingshot-band" id="band-left"></div>
+                        <div class="slingshot-band" id="band-right"></div>
+                        <div id="slingshot-pouch"></div>
+                        <div id="slingshot-projectile"></div>
+                        <div class="slingshot-ground"></div>
+                        <div class="force-indicator" style="position: absolute; top: 20px; left: 20px; opacity: 1;">
+                            <div class="force-bar" id="slingshotForceBar"></div>
+                            <span id="slingshotForceText">Gaya: 0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-panel">
+                    <button class="action-btn reset-btn" onclick="resetKetapelPos()">🔄 Reset Posisi Batu</button>
+                    <button class="action-btn reset-btn" onclick="resetSimulasi()">🔄 Reset Aktivitas</button>
+                </div>
+            </div>
+
+            </div> <!-- End Drop Area Container -->
+
+            <!-- Hasil Simulasi -->
+            <div class="result-panel" id="resultPanel">
+                <h3>Hasil Pengamatan:</h3>
+                <div id="resultText" class="result-text">
+                    Pilih simulasi di atas untuk memulai!
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation-panel">
+            <h3>📚 Penjelasan:</h3>
+            <p><strong>Gaya pegas</strong> adalah gaya yang ditimbulkan oleh benda elastis seperti pegas atau karet yang direngangkan. Pada trampolin, karet dan pegas meregang saat ditekan lalu kembali ke bentuk semula mendorong manusia ke atas. Pada ketapel, karet yang ditarik menyimpan energi, lalu saat dilepas mendorong batu ke depan. Keduanya adalah contoh nyata gaya pegas!</p>
+        </div>
+    </main>
+
+    <footer class="simulasi-footer">
+        <p>© 2025 Laboratorium Virtual SD - Frissenda Septrianur Marinda Karno Putri - 220611100069</p>
+    </footer>
+
+    <!-- Music Control -->
+    <div class="music-control" id="musicControl">
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+            <span class="music-icon" id="musicIcon">🔇</span>
+        </button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30" onchange="setVolume(this.value)">
+    </div>
+    <audio id="bgMusic" loop preload="auto">
+        <source src="asset/BacksoundVL.mp3" type="audio/mpeg">
+        Browser Anda tidak mendukung elemen audio.
+    </audio>
+
+    <script>
+        // Page Load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('loaded');
+            simulasiAktif = 'ketapel'; // Langsung aktifkan ketapel
+            initTrampolin();
+            initSlingshot();
+            setupDragAndDrop();
+        });
+
+        // ========================================
+        // SELECTION LOGIC
+        // ========================================
+        let simulasiAktif = null;
+        let droppedItems = {
+            trampolin: false, manusia: false, ketapel: false, batu: false
+        };
+        
+        function setupDragAndDrop() {
+            const draggables = document.querySelectorAll('.draggable-item');
+            const dropArea = document.getElementById('dropArea');
+            let draggedItem = null;
+            let clone = null;
+
+            function onPointerMove(e) {
+                if (clone) {
+                    clone.style.left = e.clientX + 'px';
+                    clone.style.top = e.clientY + 'px';
+                }
+            }
+
+            function onPointerUp(e) {
+                document.removeEventListener('pointermove', onPointerMove);
+                document.removeEventListener('pointerup', onPointerUp);
+                
+                if (clone && draggedItem) {
+                    const rect = dropArea.getBoundingClientRect();
+                    
+                    if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                        e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                        
+                        const value = draggedItem.dataset.value;
+                        handleDrop(value);
+                    }
+                    
+                    clone.remove();
+                    clone = null;
+                    draggedItem = null;
+                }
+            }
+
+            draggables.forEach(function(draggable) {
+                draggable.addEventListener('pointerdown', function(e) {
+                    e.preventDefault();
+                    draggedItem = draggable;
+                    
+                    clone = document.createElement('div');
+                    clone.className = 'drag-clone';
+                    clone.innerHTML = draggable.innerHTML;
+                    clone.style.left = e.clientX + 'px';
+                    clone.style.top = e.clientY + 'px';
+                    document.body.appendChild(clone);
+                    
+                    document.addEventListener('pointermove', onPointerMove);
+                    document.addEventListener('pointerup', onPointerUp);
+                });
+            });
+        }
+
+        function handleDrop(item) {
+            if (simulasiAktif) return; // if already active, do nothing
+            
+            droppedItems[item] = true;
+            document.getElementById('indicator' + item.charAt(0).toUpperCase() + item.slice(1)).style.display = 'block';
+            document.getElementById('item' + item.charAt(0).toUpperCase() + item.slice(1)).classList.add('selected');
+            
+            checkCombination();
+        }
+
+        function checkCombination() {
+            if (droppedItems.trampolin && droppedItems.manusia) {
+                pilihSimulasi('trampolin');
+            } else if (droppedItems.ketapel && droppedItems.batu) {
+                pilihSimulasi('ketapel');
+            }
+        }
+
+        function pilihSimulasi(jenis) {
+            document.getElementById('surfacePlaceholder').style.display = 'none';
+
+            // Hide the other non-active indicators just in case they dropped a mix
+            if (jenis === 'trampolin') {
+                if(document.getElementById('indicatorKetapel')) document.getElementById('indicatorKetapel').style.display = 'none';
+                if(document.getElementById('indicatorBatu')) document.getElementById('indicatorBatu').style.display = 'none';
+                if(document.getElementById('itemKetapel')) document.getElementById('itemKetapel').classList.remove('selected');
+                if(document.getElementById('itemBatu')) document.getElementById('itemBatu').classList.remove('selected');
+            } else {
+                if(document.getElementById('indicatorTrampolin')) document.getElementById('indicatorTrampolin').style.display = 'none';
+                if(document.getElementById('indicatorManusia')) document.getElementById('indicatorManusia').style.display = 'none';
+                if(document.getElementById('itemTrampolin')) document.getElementById('itemTrampolin').classList.remove('selected');
+                if(document.getElementById('itemManusia')) document.getElementById('itemManusia').classList.remove('selected');
+            }
+            
+            // Show/hide simulation content
+            document.getElementById('trampolinContent').classList.remove('active');
+            document.getElementById('ketapelContent').classList.remove('active');
+            document.getElementById(jenis + 'Content').classList.add('active');
+            
+            simulasiAktif = jenis;
+            
+            // Reset result text
+            if (jenis === 'trampolin') {
+                document.getElementById('resultText').innerHTML = 'Klik area simulasi untuk melihat gaya pegas bekerja pada trampolin!';
+            } else {
+                document.getElementById('resultText').innerHTML = 'Tarik karet ketapel dan lepaskan untuk melihat gaya pegas bekerja!';
+                // Re-init posisi karet setelah panel ketapel benar-benar terlihat
+                setTimeout(function() {
+                    if (typeof window.resetKetapel === 'function') {
+                        window.resetKetapel();
+                    }
+                }, 0);
+            }
+        }
+
+        // ========================================
+        // TRAMPOLIN LOGIC
+        // ========================================
+        let jumpCount = 0;
+        let isJumping = false;
+        let jumpInterval = null;
+
+        function initTrampolin() {
+            // Initialization if needed
+        }
+
+        function mulaiAtauTambahLompat() {
+            if (simulasiAktif !== 'trampolin') return;
+            if (!isJumping) {
+                mulaiLompat();
+            } else {
+                tambahLompatan();
+            }
+        }
+
+        function mulaiLompat() {
+            isJumping = true;
+            jumpCount = 0;
+            document.getElementById('jumpCount').textContent = '0';
+            document.getElementById('resultText').innerHTML = '<em>Sedang melompat... Klik lagi untuk melompat lebih tinggi!</em>';
+            
+            jumpInterval = setInterval(() => {
+                lompat();
+            }, 1200);
+            
+            setTimeout(() => {
+                stopLompat();
+            }, 6000);
+        }
+
+        function tambahLompatan() {
+            lompat();
+        }
+
+        function lompat() {
+            const manusia = document.getElementById('manusia');
+            const forceIndicator = document.getElementById('forceIndicator');
+            const forceBar = document.getElementById('forceBar');
+            const forceText = document.getElementById('forceText');
+            
+            jumpCount++;
+            document.getElementById('jumpCount').textContent = jumpCount;
+            
+            forceIndicator.style.opacity = '1';
+            forceBar.style.width = '100%';
+            forceText.textContent = '100%';
+            
+            manusia.classList.add('jumping');
+            
+            forceBar.style.width = '0%';
+            forceText.textContent = '0%';
+            
+            setTimeout(() => {
+                manusia.classList.remove('jumping');
+                forceIndicator.style.opacity = '0';
+            }, 1000);
+        }
+
+        function stopLompat() {
+            clearInterval(jumpInterval);
+            isJumping = false;
+            
+            showTrampolinResult();
+        }
+
+        function showTrampolinResult() {
+            document.getElementById('resultText').innerHTML = `
+                <div class="result-item">
+                    <strong>🌀 Gaya Pegas pada Trampolin!</strong><br><br>
+                    • Jumlah lompatan: <span class="highlight">${jumpCount} kali</span><br>
+                    • Saat mendarat: <span class="highlight">TRAMPOLIN MENAHAN BEBAN</span> ⬇️<br>
+                    • Pegas meregang: <span class="highlight">ENERGI TERSIMPAN</span> 💾<br>
+                    • Pegas kembali: <span class="highlight">MANUSIA TERLONTAR</span> ⬆️<br><br>
+                    Saat manusia mendarat, trampolin menahan beban lalu gaya pegas mendorong kembali ke atas, sehingga manusia terlontar ke atas.
+                </div>
+            `;
+        }
+
+        function resetTrampolin() {
+            clearInterval(jumpInterval);
+            
+            const manusia = document.getElementById('manusia');
+            
+            manusia.classList.remove('jumping');
+            
+            jumpCount = 0;
+            document.getElementById('jumpCount').textContent = '0';
+            document.getElementById('forceIndicator').style.opacity = '0';
+            
+            isJumping = false;
+            
+            if (simulasiAktif === 'trampolin') {
+                document.getElementById('resultText').innerHTML = 'Klik area simulasi untuk melihat gaya pegas bekerja pada trampolin!';
+            }
+        }
+
+        // ========================================
+        // KETAPEL/SLINGSHOT LOGIC
+        // ========================================
+        function initSlingshot() {
+            const container = document.getElementById('slingshot-container');
+            const pouch = document.getElementById('slingshot-pouch');
+            const projectile = document.getElementById('slingshot-projectile');
+            const bandL = document.getElementById('band-left');
+            const bandR = document.getElementById('band-right');
+            const anchorL = document.getElementById('anchor-left');
+            const anchorR = document.getElementById('anchor-right');
+            const forceBar = document.getElementById('slingshotForceBar');
+            const forceText = document.getElementById('slingshotForceText');
+
+            let CX = 300, CY = 220;
+            let AX_L = 265, AY_L = 150;
+            let AX_R = 335, AY_R = 150;
+            let MAX_PULL = 130;
+
+            let pouchX = CX - 13, pouchY = CY - 13;
+            let isDragging = false;
+            let isAnimating = false;
+
+            function setupKetapelGeometry(keepPouchPosition = false) {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                const centerX = w / 2;
+                const anchorY = Math.round(h * 0.38);
+
+                CX = Math.round(centerX);
+                CY = Math.round(h * 0.55);
+                AX_L = Math.round(centerX - 35);
+                AX_R = Math.round(centerX + 35);
+                AY_L = anchorY;
+                AY_R = anchorY;
+                MAX_PULL = Math.max(95, Math.round(Math.min(w, h) * 0.32));
+
+                anchorL.style.left = (AX_L - 5) + 'px';
+                anchorL.style.top = (AY_L - 5) + 'px';
+                anchorR.style.left = (AX_R - 5) + 'px';
+                anchorR.style.top = (AY_R - 5) + 'px';
+
+                if (!keepPouchPosition) {
+                    pouchX = CX - 13;
+                    pouchY = CY - 13;
+                    pouch.style.left = pouchX + 'px';
+                    pouch.style.top = pouchY + 'px';
+                }
+            }
+
+            function updateBands() {
+                const lx = pouchX + 13, ly = pouchY + 13;
+                
+                const distL = Math.hypot(lx - AX_L, ly - AY_L);
+                const angleL = Math.atan2(ly - AY_L, lx - AX_L) * 180 / Math.PI;
+                bandL.style.width = distL + 'px';
+                bandL.style.left = AX_L + 'px';
+                bandL.style.top = AY_L + 'px';
+                bandL.style.transform = `rotate(${angleL}deg)`;
+
+                const distR = Math.hypot(lx - AX_R, ly - AY_R);
+                const angleR = Math.atan2(ly - AY_R, lx - AX_R) * 180 / Math.PI;
+                bandR.style.width = distR + 'px';
+                bandR.style.left = AX_R + 'px';
+                bandR.style.top = AY_R + 'px';
+                bandR.style.transform = `rotate(${angleR}deg)`;
+
+                projectile.style.left = (pouchX + 3) + 'px';
+                projectile.style.top = (pouchY + 3) + 'px';
+
+                const pullDist = Math.hypot(pouchX + 13 - CX, pouchY + 13 - CY);
+                const forcePercent = Math.min(100, Math.round((pullDist / MAX_PULL) * 100));
+                forceBar.style.width = forcePercent + '%';
+                forceText.textContent = 'Gaya: ' + forcePercent + '%';
+            }
+
+            function getPointerPos(e) {
+                const rect = container.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: clientX - rect.left,
+                    y: clientY - rect.top
+                };
+            }
+
+            function startDrag(e) {
+                if (isAnimating) return;
+                isDragging = true;
+                e.preventDefault();
+            }
+
+            function moveDrag(e) {
+                if (!isDragging) return;
+                e.preventDefault();
+                const pos = getPointerPos(e);
+                
+                let pullX = pos.x - CX;
+                let pullY = pos.y - CY;
+                let distance = Math.hypot(pullX, pullY);
+
+                if (distance > MAX_PULL) {
+                    const angle = Math.atan2(pullY, pullX);
+                    pullX = Math.cos(angle) * MAX_PULL;
+                    pullY = Math.sin(angle) * MAX_PULL;
+                }
+
+                pouchX = CX + pullX - 13;
+                pouchY = CY + pullY - 13;
+
+                pouch.style.left = pouchX + 'px';
+                pouch.style.top = pouchY + 'px';
+                updateBands();
+            }
+
+            function endDrag() {
+                if (!isDragging) return;
+                isDragging = false;
+                launch();
+            }
+
+            function launch() {
+                const pullX = pouchX + 13 - CX;
+                const pullY = pouchY + 13 - CY;
+                const pullDist = Math.hypot(pullX, pullY);
+
+                if (pullDist < 25) {
+                    resetKetapel();
+                    return;
+                }
+
+                isAnimating = true;
+                pouch.style.display = 'none';
+                bandL.style.display = 'none';
+                bandR.style.display = 'none';
+
+                let projX = pouchX + 13;
+                let projY = pouchY + 13;
+                
+                let vx = -pullX * 0.14;
+                let vy = -pullY * 0.14;
+                const gravity = 0.45;
+
+                function animate() {
+                    vy += gravity;
+                    projX += vx;
+                    projY += vy;
+
+                    projectile.style.left = (projX - 10) + 'px';
+                    projectile.style.top = (projY - 10) + 'px';
+
+                    if (projY > container.clientHeight || projX < 0 || projX > container.clientWidth) {
+                        showKetapelResult();
+                        resetKetapel();
+                        return;
+                    }
+                    requestAnimationFrame(animate);
+                }
+                requestAnimationFrame(animate);
+            }
+
+            function resetKetapel() {
+                isAnimating = false;
+                pouch.style.display = 'block';
+                bandL.style.display = 'block';
+                bandR.style.display = 'block';
+
+                // Hitung ulang pusat/anchor berdasarkan ukuran container saat ini
+                setupKetapelGeometry();
+                updateBands();
+                forceBar.style.width = '0%';
+                forceText.textContent = 'Gaya: 0%';
+            }
+
+            function showKetapelResult() {
+                document.getElementById('resultText').innerHTML = `
+                    <div class="result-item">
+                        <strong>🌀 Gaya Pegas pada Ketapel!</strong><br><br>
+                        • Saat karet ditarik: <span class="highlight">ENERGI TERSIMPAN</span> 💾<br>
+                        • Saat dilepas: <span class="highlight">KARET KEMBALI KE BENTUK SEMULA</span> 🔄<br>
+                        • Batu terlontar: <span class="highlight">GAYA PEGAS MENDORONG</span> ➡️<br><br>
+                        Ketapel menggunakan prinsip gaya pegas. Semakin kuat karet ditarik, semakin besar gaya pegas yang dihasilkan, sehingga batu terlontar lebih jauh!
+                    </div>
+                `;
+            }
+
+            // Event listeners
+            pouch.addEventListener('mousedown', startDrag);
+            pouch.addEventListener('touchstart', startDrag, { passive: false });
+            document.addEventListener('mousemove', moveDrag);
+            document.addEventListener('touchmove', moveDrag, { passive: false });
+            document.addEventListener('mouseup', endDrag);
+            document.addEventListener('touchend', endDrag);
+
+            // Initialize
+            setupKetapelGeometry();
+            updateBands();
+            window.addEventListener('resize', function() {
+                if (!isAnimating && !isDragging) {
+                    setupKetapelGeometry();
+                    updateBands();
+                }
+            });
+            
+            // Expose reset globally
+            window.resetKetapel = resetKetapel;
+        }
+
+        // Global reset function
+        function resetKetapelPos() {
+            resetKetapel();
+            document.getElementById('resultText').innerHTML = 'Tarik karet ketapel dan lepaskan untuk melihat gaya pegas bekerja!';
+        }
+
+        function resetSimulasi() {
+            resetTrampolin();
+            resetKetapel();
+            simulasiAktif = null;
+            droppedItems = { trampolin: false, manusia: false, ketapel: false, batu: false };
+            document.getElementById('surfacePlaceholder').style.display = 'flex';
+            document.getElementById('trampolinContent').classList.remove('active');
+            document.getElementById('ketapelContent').classList.remove('active');
+            ['Trampolin', 'Manusia', 'Ketapel', 'Batu'].forEach(function(item) {
+                if(document.getElementById('indicator' + item)) document.getElementById('indicator' + item).style.display = 'none';
+                if(document.getElementById('item' + item)) document.getElementById('item' + item).classList.remove('selected');
+            });
+            document.getElementById('resultText').innerHTML = 'Seret (Trampolin + Orang) ATAU (Ketapel + Batu) ke area simulasi untuk memulai!';
+        }
+
+        // ========================================
+        // MUSIC CONTROL (Same as other pages)
+        // ========================================
+        let isPlaying = false;
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        const volumeSlider = document.getElementById('volumeSlider');
+        
+        if (bgMusic) bgMusic.volume = 0.3;
+        
+        function toggleMusic() {
+            if (!bgMusic) return;
+            if (isPlaying) {
+                bgMusic.pause();
+                if (musicIcon) musicIcon.textContent = '🔇';
+            } else {
+                bgMusic.play().catch(() => { if (musicIcon) musicIcon.textContent = '⚠️'; });
+                if (musicIcon) musicIcon.textContent = '🔊';
+            }
+            isPlaying = !isPlaying;
+        }
+        
+        function setVolume(value) {
+            if (!bgMusic) return;
+            bgMusic.volume = value / 100;
+            if (musicIcon) {
+                musicIcon.textContent = value == 0 ? '🔇' : (value < 50 ? '🔉' : '🔊');
+            }
+        }
+
+        function kembaliKeSimulasi() {
+            window.location.href = 'simulasi.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <script src="register-sw.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Gaya Otot - Laboratorium Virtual</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-simulasi.css">
+    <style>
+        body { visibility: hidden; }
+        body.loaded { visibility: visible; }
+        
+        /* ===== SELECTION PANEL ===== */
+        .draggable-item { cursor: grab; touch-action: none; }
+        .draggable-item:active { cursor: grabbing; transform: scale(0.95); }
+        .drag-clone {
+            position: fixed; z-index: 9999; pointer-events: none;
+            transform: translate(-50%, -50%);
+            opacity: 0.8;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.4));
+            background: rgba(255,255,255,0.9);
+            border-radius: 10px;
+            padding: 10px;
+        }
+        .otot-selection {
+            display: flex; gap: 1.5rem; justify-content: center;
+            margin-bottom: 2rem; flex-wrap: wrap;
+        }
+        .otot-option {
+            background: rgba(255,255,255,0.3); border-radius: 15px;
+            padding: 1.5rem; text-align: center; cursor: pointer;
+            transition: all 0.3s ease; border: 3px solid transparent;
+            min-width: 180px; max-width: 220px; position: relative;
+        }
+        .otot-option:hover { background: rgba(255,255,255,0.5); transform: translateY(-5px); }
+        .otot-option.selected { border-color: #4caf50; background: rgba(76,175,80,0.2); }
+        .otot-icon { font-size: 3rem; margin-bottom: 0.5rem; display: block; }
+        .otot-label { color: #2c5530; font-weight: bold; font-size: 1.1rem; text-shadow: 1px 1px 2px rgba(255,255,255,0.8); }
+        .selection-indicator {
+            position: absolute; top: 10px; right: 10px;
+            background: #4caf50; color: white; width: 30px; height: 30px;
+            border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; font-weight: bold; font-size: 1.2rem; display: none;
+        }
+        .otot-option.selected .selection-indicator { display: flex; }
+        
+        .simulation-content { display: none; }
+        .simulation-content.active { display: block; }
+        
+        /* ===== MODE 1: MENDORONG MEJA (Existing Styles) ===== */
+        .otot-area {
+            display: flex; align-items: flex-end; justify-content: center;
+            padding-bottom: 50px; min-height: 350px;
+        }
+        .push-container {
+            display: flex; align-items: flex-end; transition: all 0.5s ease;
+        }
+        .manusia {
+            width: 112px;
+            height: 140px;
+            margin-right: -20px;
+            position: relative;
+            bottom: -16px; /* Kaki benar-benar menapak ke lantai simulasi */
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            transform-origin: bottom center;
+            will-change: transform;
+        }
+        .manusia img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            object-position: bottom center;
+            display: block;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3));
+            backface-visibility: hidden;
+        }
+        .manusia.walking { animation: walk 0.45s infinite ease-in-out; }
+        @keyframes walk {
+            0% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-2px) rotate(0deg); }
+            100% { transform: translateY(0) rotate(2deg); }
+        }
+        .meja { width: 150px; }
+        .meja img { width: 100%; height: auto; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.3)); }
+        .force-arrow {
+            position: absolute; top: 50px; left: 50%; transform: translateX(-50%);
+            opacity: 0; transition: all 0.3s ease; text-align: center; z-index: 20;
+        }
+        .force-arrow span {
+            display: block; background: rgba(76,175,80,0.9); color: white;
+            padding: 0.5rem 1rem; border-radius: 20px; font-weight: bold;
+            margin-bottom: 0.5rem; text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        .force-arrow .arrow { font-size: 2rem; color: #4caf50; }
+        
+        /* ===== MODE 2: MENGANGKAT BARBEL (New Styles - Namespaced) ===== */
+        :root {
+            --primary: #2c5530; --accent: #4caf50; --danger: #f44336;
+            --skin: #e6b89c; --skin-shadow: #c99a7c; --shirt: #2e7d32;
+            --pants: #37474f; --bar-metal: linear-gradient(135deg, #b0bec5, #78909c, #455a64);
+            --plate: radial-gradient(circle at 30% 30%, #cfd8dc, #607d8b, #37474f);
+            --ease-real: cubic-bezier(0.4, 0, 0.2, 1); --shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+        
+        .barbel-stage {
+            position: relative; height: 420px;
+            background: linear-gradient(to bottom, #f5f7fa 0%, #e8f5e9 60%, #c8e6c9 100%);
+            border-radius: 16px; overflow: hidden; margin: 1rem 0;
+            border: 2px solid #a5d6a7;
+        }
+        .barbel-floor {
+            position: absolute; bottom: 0; width: 100%; height: 50px;
+            background: linear-gradient(to bottom, #8d6e63, #5d4037);
+            box-shadow: 0 -5px 15px rgba(0,0,0,0.1);
+        }
+        .barbel-shadow {
+            position: absolute; bottom: 45px; left: 50%;
+            width: 80px; height: 12px; background: rgba(0,0,0,0.25);
+            border-radius: 50%; transform: translateX(-50%);
+            transition: all 0.6s var(--ease-real);
+        }
+        
+        .barbel-figure {
+            position: absolute; bottom: 24px; left: 50%;
+            transform: translateX(-50%); width: 140px; height: 280px; z-index: 10;
+        }
+        .barbel-part { position: absolute; transition: transform 0.6s var(--ease-real); }
+        .barbel-head {
+            width: 44px; height: 44px; background: var(--skin);
+            border-radius: 50%; left: 48px; top: 0;
+            box-shadow: inset -3px -3px 8px rgba(0,0,0,0.1);
+        }
+        .barbel-torso {
+            width: 50px; height: 80px; background: var(--shirt);
+            left: 45px; top: 44px; border-radius: 10px 10px 4px 4px;
+            box-shadow: inset 2px 2px 6px rgba(255,255,255,0.3);
+        }
+        .barbel-arm-left, .barbel-arm-right {
+            width: 14px; height: 92px; background: var(--shirt);
+            border-radius: 7px; transform-origin: top center;
+            transition: transform 0.6s var(--ease-real);
+        }
+        .barbel-arm-left {
+            left: 34px;
+            top: 48px;
+            transform: rotate(-32deg);
+        }
+        .barbel-arm-right {
+            right: 34px;
+            top: 48px;
+            transform: rotate(32deg);
+        }
+        .barbel-arm-left::after, .barbel-arm-right::after {
+            content: ''; position: absolute; bottom: -6px; left: 50%;
+            transform: translateX(-50%); width: 14px; height: 14px;
+            background: var(--skin); border-radius: 50%;
+        }
+        .barbel-leg-left, .barbel-leg-right { transform-origin: top center; }
+        .barbel-thigh {
+            width: 14px; height: 60px; background: var(--pants);
+            border-radius: 6px;
+        }
+        .barbel-calf {
+            width: 12px; height: 55px; background: var(--pants);
+            border-radius: 5px; top: 56px; left: 1px;
+        }
+        .barbel-shoe {
+            width: 22px; height: 12px; background: #263238;
+            border-radius: 4px 8px 4px 4px; bottom: -12px; left: -5px;
+        }
+        .barbel-leg-left { left: 42px; top: 136px; transform: rotate(-6deg); }
+        .barbel-leg-right { right: 42px; top: 136px; transform: rotate(6deg); }
+        
+        .barbel-barbell {
+            position: absolute; bottom: 55px; left: 50%;
+            transform: translateX(-50%) translateY(0);
+            display: flex; align-items: center; gap: 4px;
+            transition: all 0.6s var(--ease-real); z-index: 15;
+        }
+        .barbel-plate {
+            width: 32px; height: 52px; background: var(--plate);
+            border-radius: 8px; box-shadow: inset -4px 0 8px rgba(0,0,0,0.4);
+            border: 2px solid #263238;
+        }
+        .barbel-bar {
+            width: 80px; height: 10px; background: var(--bar-metal);
+            border-radius: 5px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .barbel-force {
+            position: absolute; display: flex; flex-direction: column;
+            align-items: center; opacity: 0; transition: opacity 0.3s, transform 0.3s;
+            transform: translateY(10px); pointer-events: none; z-index: 25;
+        }
+        .barbel-force.active { opacity: 1; transform: translateY(0); }
+        .barbel-arrow-line {
+            width: 4px; height: 40px; border-radius: 2px; position: relative; margin: 4px 0;
+        }
+        .barbel-arrow-line.up { background: var(--accent); }
+        .barbel-arrow-line.up::after {
+            content: ''; position: absolute; top: -8px; left: -6px;
+            border-left: 8px solid transparent; border-right: 8px solid transparent;
+            border-bottom: 12px solid var(--accent);
+        }
+        .barbel-arrow-line.down { background: var(--danger); }
+        .barbel-arrow-line.down::after {
+            content: ''; position: absolute; bottom: -8px; left: -6px;
+            border-left: 8px solid transparent; border-right: 8px solid transparent;
+            border-top: 12px solid var(--danger);
+        }
+        .barbel-arrow-label {
+            background: #fff; padding: 3px 8px; border-radius: 10px;
+            font-size: 0.75rem; font-weight: bold; white-space: nowrap;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .barbel-force-otot { left: 28%; bottom: 160px; }
+        .barbel-force-grav { right: 28%; bottom: 180px; }
+        
+        /* Barbel Animation States */
+        .barbel-stage.state-lifting .barbel-arm-left { transform: rotate(-65deg); }
+        .barbel-stage.state-lifting .barbel-arm-right { transform: rotate(65deg); }
+        .barbel-stage.state-lifting .barbel-barbell { transform: translateX(-50%) translateY(-150px); }
+        .barbel-stage.state-lifting .barbel-shadow { width: 65px; height: 10px; opacity: 0.6; }
+        .barbel-stage.state-holding .barbel-arm-left { transform: rotate(-90deg); }
+        .barbel-stage.state-holding .barbel-arm-right { transform: rotate(90deg); }
+        .barbel-stage.state-holding .barbel-torso { transform: translateY(-6px); }
+        .barbel-stage.state-holding .barbel-barbell { transform: translateX(-50%) translateY(-185px); }
+        .barbel-stage.state-holding .barbel-shadow { width: 45px; height: 7px; opacity: 0.4; }
+        .barbel-breathing { animation: breath 3s infinite ease-in-out; }
+        @keyframes breath { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.02); } }
+        
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .otot-selection { flex-direction: column; align-items: center; }
+            .otot-option { width: 100%; max-width: 300px; }
+            .barbel-stage { height: 360px; }
+            .barbel-figure { width: 110px; height: 230px; transform: translateX(-50%) scale(0.85); }
+        }
+        @media (max-width: 480px) {
+            .manusia { width: 82px; height: 105px; bottom: -12px; }
+            .meja { width: 70px; }
+            .barbel-stage { height: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <header class="simulasi-header">
+        <div class="header-content">
+            <div class="title">
+                <h1>💪 Simulasi Gaya Otot</h1>
+                <p>Pilih aktivitas: Mendorong Meja atau Mengangkat Barbel</p>
+            </div>
+            <button class="back-btn" onclick="kembaliKeSimulasi()">Kembali</button>
+        </div>
+    </header>
+
+    <main class="simulasi-main">
+        <div class="simulation-box">
+            <div class="info-panel">
+                <h3>Petunjuk:</h3>
+                <p>1️⃣ <strong>Seret (drag)</strong> jenis aktivitas ke area simulasi di bawah.</p>
+                <p>2️⃣ <strong>Klik karakter/benda</strong> di area simulasi untuk melakukan gaya otot.</p>
+                <p>3️⃣ Amati bagaimana gaya otot bekerja!</p>
+            </div>
+
+            <!-- Selection Panel -->
+            <div class="otot-selection">
+                <div class="otot-option draggable-item" data-value="manusia" id="itemManusia">
+                    <img src="asset/manusia.png" alt="Orang" class="otot-icon" style="height: 60px; width: auto; margin: 0 auto 0.5rem; display: block;" draggable="false">
+                    <div class="otot-label" draggable="false">Orang</div>
+                    <div class="selection-indicator" id="indicatorManusia">✓</div>
+                </div>
+                <div class="otot-option draggable-item" data-value="meja" id="itemMeja">
+                    <img src="asset/meja.png" alt="Meja" class="otot-icon" style="height: 60px; width: auto; margin: 0 auto 0.5rem; display: block;" draggable="false">
+                    <div class="otot-label" draggable="false">Meja</div>
+                    <div class="selection-indicator" id="indicatorMeja">✓</div>
+                </div>
+                <div class="otot-option draggable-item" data-value="barbel" id="itemBarbel">
+                    <span class="otot-icon" draggable="false">🏋️</span>
+                    <div class="otot-label" draggable="false">Barbel</div>
+                    <div class="selection-indicator" id="indicatorBarbel">✓</div>
+                </div>
+            </div>
+
+            <!-- Drop Area Container -->
+            <div id="dropArea" style="position: relative; min-height: 450px; background: #fff; border-radius: 15px; padding: 20px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); margin-bottom: 2rem;">
+                <div id="surfacePlaceholder" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #666; font-size: 1.2rem; border: 3px dashed #ccc; border-radius: 15px; z-index: 1;">
+                    Seret (Orang + Meja) ATAU (Orang + Barbel) ke sini
+                </div>
+
+            <!-- Mode 1: Mendorong Meja -->
+            <div class="simulation-content" id="mejaContent" style="position: relative; z-index: 2;">
+                <div class="info-panel">
+                    <p><strong>🪑 Mendorong Meja:</strong> Klik manusia/meja untuk melihat gaya otot bekerja!</p>
+                </div>
+                <div class="simulation-area otot-area" id="simulationAreaMeja" style="cursor: pointer;" onclick="simulasiOtot.mulaiMendorong()">
+                    <div class="push-container" id="pushContainer">
+                        <div class="manusia" id="manusia">
+                            <img src="asset/manusia.png" alt="Manusia">
+                        </div>
+                        <div class="meja" id="meja">
+                            <img src="asset/meja.png" alt="Meja">
+                        </div>
+                    </div>
+                    <div class="force-arrow" id="forceArrow">
+                        <span>💪 GAYA OTOT</span>
+                        <div class="arrow">➡️➡️➡️</div>
+                    </div>
+                </div>
+                <div class="control-panel">
+                    <button class="action-btn reset-btn" onclick="resetSimulasi()">🔄 Reset Aktivitas</button>
+                </div>
+            </div>
+
+            <!-- Mode 2: Mengangkat Barbel -->
+            <div class="simulation-content" id="barbelContent" style="position: relative; z-index: 2;">
+                <div class="info-panel">
+                    <p><strong>🏋️ Mengangkat Barbel:</strong> Klik manusia untuk mengangkat, dan klik lagi untuk menurunkan!</p>
+                </div>
+                <div class="simulation-area otot-area" style="display: block; min-height: 450px;">
+                    <div class="barbel-stage" id="barbelStage" style="cursor: pointer;" onclick="toggleBarbel()">
+                        <div class="barbel-shadow" id="barbelShadow"></div>
+                        <div class="barbel-figure barbel-breathing" id="barbelFigure">
+                            <div class="barbel-part barbel-head"></div>
+                            <div class="barbel-part barbel-torso"></div>
+                            <div class="barbel-part barbel-arm-left"></div>
+                            <div class="barbel-part barbel-arm-right"></div>
+                            <div class="barbel-part barbel-leg-left">
+                                <div class="barbel-thigh"></div>
+                                <div class="barbel-calf"><div class="barbel-shoe"></div></div>
+                            </div>
+                            <div class="barbel-part barbel-leg-right">
+                                <div class="barbel-thigh"></div>
+                                <div class="barbel-calf"><div class="barbel-shoe"></div></div>
+                            </div>
+                        </div>
+                        <div class="barbel-barbell" id="barbelBarbell">
+                            <div class="barbel-plate"></div><div class="barbel-bar"></div><div class="barbel-plate"></div>
+                        </div>
+                        <div class="barbel-force barbel-force-otot" id="barbelArrowOtot">
+                            <span class="barbel-arrow-label">Gaya Otot ▲</span>
+                            <div class="barbel-arrow-line up"></div>
+                        </div>
+                        <div class="barbel-force barbel-force-grav" id="barbelArrowGrav">
+                            <div class="barbel-arrow-line down"></div>
+                            <span class="barbel-arrow-label"></span>
+                        </div>
+                        <div class="barbel-floor"></div>
+                    </div>
+                </div>
+                <div class="control-panel">
+                    <button class="action-btn reset-btn" onclick="resetSimulasi()">🔄 Reset Aktivitas</button>
+                </div>
+            </div>
+
+            </div> <!-- End Drop Area Container -->
+
+            <!-- Hasil Simulasi (Shared) -->
+            <div class="result-panel" id="resultPanel">
+                <h3>Hasil Pengamatan:</h3>
+                <div id="resultText" class="result-text">Pilih aktivitas di atas untuk memulai!</div>
+            </div>
+        </div>
+
+        <div class="explanation-panel">
+            <h3>📚 Penjelasan:</h3>
+            <p><strong>Gaya otot</strong> adalah gaya yang dihasilkan oleh kontraksi otot manusia atau hewan. Pada <strong>mendorong meja</strong>, gaya otot menggerakkan benda dari diam menjadi bergerak. Pada <strong>mengangkat barbel</strong>, gaya otot melawan gaya gravitasi bumi. Keduanya membuktikan bahwa gaya otot dapat mengubah keadaan gerak benda!</p>
+        </div>
+    </main>
+
+    <footer class="simulasi-footer">
+        <p>© 2025 Laboratorium Virtual SD - Frissenda Septrianur Marinda Karno Putri - 220611100069</p>
+    </footer>
+
+    <!-- Music Control -->
+    <div class="music-control" id="musicControl">
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+            <span class="music-icon" id="musicIcon">🔇</span>
+        </button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30" onchange="setVolume(this.value)">
+    </div>
+    <audio id="bgMusic" loop preload="auto">
+        <source src="asset/BacksoundVL.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="music.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('loaded');
+            initMeja();
+            initBarbel();
+            setupDragAndDrop();
+        });
+
+        // ===== SELECTION LOGIC =====
+        let aktivitasAktif = null;
+        let droppedItems = { manusia: false, meja: false, barbel: false };
+        
+        function setupDragAndDrop() {
+            const draggables = document.querySelectorAll('.draggable-item');
+            const dropArea = document.getElementById('dropArea');
+            let draggedItem = null;
+            let clone = null;
+
+            function onPointerMove(e) {
+                if (clone) {
+                    clone.style.left = e.clientX + 'px';
+                    clone.style.top = e.clientY + 'px';
+                }
+            }
+
+            function onPointerUp(e) {
+                document.removeEventListener('pointermove', onPointerMove);
+                document.removeEventListener('pointerup', onPointerUp);
+                
+                if (clone && draggedItem) {
+                    const rect = dropArea.getBoundingClientRect();
+                    
+                    if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                        e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                        
+                        const value = draggedItem.dataset.value;
+                        handleDrop(value);
+                    }
+                    
+                    clone.remove();
+                    clone = null;
+                    draggedItem = null;
+                }
+            }
+
+            draggables.forEach(function(draggable) {
+                draggable.addEventListener('pointerdown', function(e) {
+                    e.preventDefault();
+                    draggedItem = draggable;
+                    
+                    clone = document.createElement('div');
+                    clone.className = 'drag-clone';
+                    clone.innerHTML = draggable.innerHTML;
+                    clone.style.left = e.clientX + 'px';
+                    clone.style.top = e.clientY + 'px';
+                    document.body.appendChild(clone);
+                    
+                    document.addEventListener('pointermove', onPointerMove);
+                    document.addEventListener('pointerup', onPointerUp);
+                });
+            });
+        }
+
+        function handleDrop(item) {
+            if (aktivitasAktif) return;
+            
+            droppedItems[item] = true;
+            document.getElementById('indicator' + item.charAt(0).toUpperCase() + item.slice(1)).style.display = 'block';
+            document.getElementById('item' + item.charAt(0).toUpperCase() + item.slice(1)).classList.add('selected');
+            
+            checkCombination();
+        }
+
+        function checkCombination() {
+            if (droppedItems.manusia && droppedItems.meja) {
+                pilihAktivitas('meja');
+            } else if (droppedItems.manusia && droppedItems.barbel) {
+                pilihAktivitas('barbel');
+            }
+        }
+
+        function pilihAktivitas(jenis) {
+            document.getElementById('surfacePlaceholder').style.display = 'none';
+
+            // Hide the other non-active indicators
+            if (jenis === 'meja') {
+                if(document.getElementById('indicatorBarbel')) document.getElementById('indicatorBarbel').style.display = 'none';
+                if(document.getElementById('itemBarbel')) document.getElementById('itemBarbel').classList.remove('selected');
+            } else {
+                if(document.getElementById('indicatorMeja')) document.getElementById('indicatorMeja').style.display = 'none';
+                if(document.getElementById('itemMeja')) document.getElementById('itemMeja').classList.remove('selected');
+            }
+            
+            // Toggle content
+            document.getElementById('mejaContent').classList.remove('active');
+            document.getElementById('barbelContent').classList.remove('active');
+            document.getElementById(jenis + 'Content').classList.add('active');
+            
+            aktivitasAktif = jenis;
+            
+            // Update result text
+            document.getElementById('resultText').innerHTML = (jenis === 'meja') 
+                ? 'Klik area simulasi untuk mulai mendorong meja!'
+                : 'Klik area simulasi untuk mengangkat barbel!';
+        }
+
+        // ===== MODE 1: MENDORONG MEJA (Existing Logic - Unchanged Pattern) =====
+        const simulasiOtot = {
+            isPushing: false, animationFrame: null,
+            init: function() {
+                this.pushContainer = document.getElementById('pushContainer');
+                this.manusia = document.getElementById('manusia');
+                this.meja = document.getElementById('meja');
+                this.forceArrow = document.getElementById('forceArrow');
+                this.resultText = document.getElementById('resultText');
+            },
+            mulaiMendorong: function() {
+                if (this.isPushing || aktivitasAktif !== 'meja') {
+                    if (this.pushContainer.style.transform !== 'translateX(0px)' && this.pushContainer.style.transform !== '') {
+                        resetMeja(); // Allow click to reset if already pushed
+                    }
+                    return;
+                }
+                this.isPushing = true;
+                this.forceArrow.style.opacity = '1';
+                this.forceArrow.style.transform = 'translateX(-50%)';
+                this.manusia.classList.add('walking');
+                this.animate();
+            },
+            animate: function() {
+                const self = this; let start = null; const duration = 2000;
+                function step(timestamp) {
+                    if (!start) start = timestamp;
+                    const progress = (timestamp - start) / duration;
+                    if (progress < 1) {
+                        const moveDistance = 300 * progress;
+                        self.pushContainer.style.transform = 'translateX(' + moveDistance + 'px)';
+                        self.animationFrame = requestAnimationFrame(step);
+                    } else {
+                        self.isPushing = false;
+                        self.tampilkanHasil();
+                        document.getElementById('resultText').innerHTML += '<br><br><em>Klik area simulasi lagi untuk mengulangi.</em>';
+                    }
+                }
+                requestAnimationFrame(step);
+            },
+            tampilkanHasil: function() {
+                document.getElementById('resultText').innerHTML = this.createResultUI(
+                    '💪 Gaya Otot Bekerja!',
+                    '• Manusia: BERGERAK MAJU 🚶<br>• Meja: BERGERAK MAJU 🪑<br>• Gerakan: BERSAMAAN ✅<br>• Arah: SESUAI DORONGAN ➡️',
+                    'Ketika manusia mendorong meja, kedua benda bergerak bersamaan. Ini membuktikan gaya otot dapat menggerakkan benda!'
+                );
+            },
+            reset: function() {
+                if (this.animationFrame) cancelAnimationFrame(this.animationFrame);
+                this.pushContainer.style.transition = 'all 0.5s ease';
+                this.pushContainer.style.transform = 'translateX(0)';
+                this.forceArrow.style.opacity = '0';
+                this.forceArrow.style.transform = 'translateX(-50%)';
+                this.manusia.classList.remove('walking');
+                setTimeout(() => { this.pushContainer.style.transition = ''; }, 500);
+                this.isPushing = false;
+                if (aktivitasAktif === 'meja') {
+                    document.getElementById('resultText').innerHTML = 'Klik area simulasi untuk mulai mendorong meja!';
+                }
+            },
+            createResultUI: function(title, highlight, content) {
+                return '<div class="result-item"><strong>' + title + ':</strong><br><br><span class="highlight">' + highlight + '</span><br><br>' + content + '</div>';
+            }
+        };
+
+        function initMeja() { simulasiOtot.init(); }
+        function resetMeja() { simulasiOtot.reset(); }
+
+        // ===== MODE 2: MENGANGKAT BARBEL (New Logic - Same Pattern) =====
+        let barbelState = 'idle';
+        
+        function initBarbel() {
+            // Elements
+            const stage = document.getElementById('barbelStage');
+            const arrowOtot = document.getElementById('barbelArrowOtot');
+            const arrowGrav = document.getElementById('barbelArrowGrav');
+            
+            function updateState(newState) {
+                stage.className = 'barbel-stage';
+                barbelState = newState;
+                
+                if (newState === 'lifting') {
+                    stage.classList.add('state-lifting');
+                    arrowOtot.classList.add('active');
+                    arrowGrav.classList.add('active');
+                } else if (newState === 'holding') {
+                    stage.classList.add('state-holding');
+                    document.getElementById('resultText').innerHTML = `
+                        <div class="result-item"><strong>🟢 Berhasil Diangkat!</strong><br><br>
+                        • Lengan bergerak lurus ke atas sebagai tuas kaku<br>
+                        • Barbel diam karena tidak ada gaya yang dihasilkan<br>
+                        <em>Otot bahu & lengan atas bekerja menahan beban statis.</em><br><br>
+                        <em>Klik lagi untuk menurunkan barbel.</em></div>`;
+                } else if (newState === 'lowering') {
+                    stage.classList.add('state-lifting');
+                    setTimeout(() => stage.classList.add('idle'), 10);
+                } else {
+                    arrowOtot.classList.remove('active');
+                    arrowGrav.classList.remove('active');
+                    if (aktivitasAktif === 'barbel') {
+                        document.getElementById('resultText').innerHTML = 'Klik area simulasi untuk mengangkat barbel!';
+                    }
+                }
+            }
+            
+            window.toggleBarbel = function() {
+                if (aktivitasAktif !== 'barbel') return;
+                if (barbelState === 'idle') {
+                    updateState('lifting');
+                    setTimeout(() => updateState('holding'), 700);
+                } else if (barbelState === 'holding') {
+                    updateState('lowering');
+                    setTimeout(() => {
+                        updateState('idle');
+                        document.getElementById('resultText').innerHTML = `
+                            <div class="result-item"><strong>🔴 Diturunkan Kembali</strong><br><br>
+                            • Otot tetap aktif untuk <span class="highlight">mengontrol kecepatan</span> penurunan<br>
+                            • Lengan turun lurus tanpa tekukan siku<br><br>
+                            <em>Prinsip kerja otot eksentrik dalam aktivitas sehari-hari.</em><br><br>
+                            <em>Klik lagi untuk mengangkat kembali.</em></div>`;
+                    }, 700);
+                }
+            };
+            
+            window.resetBarbel = function() { updateState('idle'); };
+        }
+
+        // ===== GLOBAL RESET =====
+        function resetSimulasi() {
+            resetMeja();
+            resetBarbel();
+            aktivitasAktif = null;
+            droppedItems = { manusia: false, meja: false, barbel: false };
+            document.getElementById('surfacePlaceholder').style.display = 'flex';
+            document.getElementById('mejaContent').classList.remove('active');
+            document.getElementById('barbelContent').classList.remove('active');
+            ['Manusia', 'Meja', 'Barbel'].forEach(function(item) {
+                if(document.getElementById('indicator' + item)) document.getElementById('indicator' + item).style.display = 'none';
+                if(document.getElementById('item' + item)) document.getElementById('item' + item).classList.remove('selected');
+            });
+            document.getElementById('resultText').innerHTML = 'Seret (Orang + Meja) ATAU (Orang + Barbel) ke area simulasi untuk memulai!';
+        }
+
+        // ===== MUSIC CONTROL =====
+        let isPlaying = false;
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        const musicIcon = document.getElementById('musicIcon');
+        const volumeSlider = document.getElementById('volumeSlider');
+        if (bgMusic) bgMusic.volume = 0.3;
+        
+        function toggleMusic() {
+            if (!bgMusic) return;
+            if (isPlaying) { bgMusic.pause(); if (musicIcon) musicIcon.textContent = '🔇'; }
+            else { bgMusic.play().catch(() => { if (musicIcon) musicIcon.textContent = '⚠️'; }); if (musicIcon) musicIcon.textContent = '🔊'; }
+            isPlaying = !isPlaying;
+        }
+        function setVolume(value) {
+            if (!bgMusic) return; bgMusic.volume = value / 100;
+            if (musicIcon) musicIcon.textContent = value == 0 ? '🔇' : (value < 50 ? '🔉' : '🔊');
+        }
+        function kembaliKeSimulasi() { window.location.href = 'simulasi.html'; }
+    </script>
+</body>
+</html>

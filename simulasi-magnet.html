@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <!-- PWA Settings -->
+    <link rel="manifest" href="manifest.json">
+    <script src="register-sw.js"></script>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Gaya Magnet - Laboratorium Virtual</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style-simulasi.css">
+    <style>
+        body { visibility: hidden; }
+        body.loaded { visibility: visible; }
+        .draggable-item { cursor: grab; touch-action: none; }
+        .draggable-item:active { cursor: grabbing; transform: scale(0.95); }
+        .drag-clone {
+            position: fixed; z-index: 9999; pointer-events: none;
+            transform: translate(-50%, -50%);
+            opacity: 0.8;
+            filter: drop-shadow(0 5px 10px rgba(0,0,0,0.4));
+        }
+        .drag-clone img {
+            width: 80px; /* Resize for drag icon */
+            height: auto;
+        }
+        #testObject:hover { transform: scale(1.1); }
+        
+        /* Object Selection - Updated for 6 items */
+        .object-selection {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 1rem;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+        
+        .object-option {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+            position: relative;
+            min-width: 120px;
+        }
+        
+        .object-option:hover {
+            background: rgba(255, 255, 255, 0.5);
+            transform: translateY(-5px);
+        }
+        
+        .object-option.selected {
+            border-color: #4caf50;
+            background: rgba(76, 175, 80, 0.2);
+        }
+        
+        .object-option img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+            margin-bottom: 0.5rem;
+        }
+        
+        .object-label {
+            color: #2c5530;
+            font-weight: bold;
+            font-size: 0.9rem;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8);
+        }
+        
+        .selection-indicator {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #4caf50;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 480px) {
+            .object-selection {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.8rem;
+            }
+            .object-option img {
+                width: 60px;
+                height: 60px;
+            }
+            .object-label {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="simulasi-header">
+        <div class="header-content">
+            <div class="title">
+                <h1>🧲 Simulasi Gaya Magnet</h1>
+                <p>Pilih benda untuk diuji dengan magnet</p>
+            </div>
+            <button class="back-btn" onclick="kembaliKeSimulasi()">Kembali</button>
+        </div>
+    </header>
+
+    <main class="simulasi-main">
+        <div class="simulation-box">
+            <div class="info-panel">
+                <h3>Petunjuk:</h3>
+                <p>1️⃣ <strong>Pilih Magnet Utama</strong> (kiri) dan <strong>Seret benda penguji</strong> ke area simulasi.</p>
+                <p>2️⃣ <strong>Klik benda tersebut</strong> untuk menguji gaya tariknya dengan magnet utama.</p>
+                <p>3️⃣ Amati apakah benda tertarik atau tolak-menolak (bergetar).</p>
+            </div>
+
+            <!-- Pilihan Magnet Utama -->
+            <div class="magnet-selection" style="display: flex; gap: 2rem; justify-content: center; margin-bottom: 1rem; border-bottom: 1px solid rgba(255,255,255,0.3); padding-bottom: 1rem;">
+                <div class="object-option selected" id="mainMagnet1" onclick="simulasiMagnet.pilihMagnet('magnet1')">
+                    <img src="asset/magnet1.png" alt="Magnet 1" style="height:40px; margin-bottom:0.5rem;">
+                    <div class="object-label">🧲 Magnet 1</div>
+                    <div class="selection-indicator" id="indicatorMainMagnet1" style="display:block;">✓</div>
+                </div>
+                <div class="object-option" id="mainMagnet2" onclick="simulasiMagnet.pilihMagnet('magnet2')">
+                    <img src="asset/magnet2.png" alt="Magnet 2" style="height:40px; margin-bottom:0.5rem;">
+                    <div class="object-label">🧲 Magnet 2</div>
+                    <div class="selection-indicator" id="indicatorMainMagnet2">✓</div>
+                </div>
+            </div>
+
+            <!-- Pilihan Benda (6 Opsi) -->
+            <div class="object-selection">
+                <div class="object-option draggable-item" data-value="paku" id="optionPaku">
+                    <img src="asset/paku.png" alt="Paku" class="object-img" draggable="false">
+                    <div class="object-label">📌 Paku</div>
+                    <div class="selection-indicator" id="indicatorPaku">✓</div>
+                </div>
+                <div class="object-option draggable-item" data-value="peniti" id="optionPeniti">
+                    <img src="asset/peniti.png" alt="Peniti" class="object-img" draggable="false">
+                    <div class="object-label">🧷 Peniti</div>
+                    <div class="selection-indicator" id="indicatorPeniti">✓</div>
+                </div>
+                <div class="object-option draggable-item" data-value="jarum" id="optionJarum">
+                    <img src="asset/jarum.png" alt="Jarum" class="object-img" draggable="false">
+                    <div class="object-label">🪡 Jarum</div>
+                    <div class="selection-indicator" id="indicatorJarum">✓</div>
+                </div>
+                <div class="object-option draggable-item" data-value="penghapus" id="optionPenghapus">
+                    <img src="asset/penghapus.png" alt="Penghapus" class="object-img" draggable="false">
+                    <div class="object-label">✏️ Penghapus</div>
+                    <div class="selection-indicator" id="indicatorPenghapus">✓</div>
+                </div>
+                <div class="object-option draggable-item" data-value="karet" id="optionKaret">
+                    <img src="asset/karet.png" alt="Karet" class="object-img" draggable="false">
+                    <div class="object-label">🔴 Karet</div>
+                    <div class="selection-indicator" id="indicatorKaret">✓</div>
+                </div>
+                <div class="object-option draggable-item" data-value="pensil" id="optionPensil">
+                    <img src="asset/pensil.png" alt="Pensil" class="object-img" draggable="false">
+                    <div class="object-label">✏️ Pensil</div>
+                    <div class="selection-indicator" id="indicatorPensil">✓</div>
+                </div>
+                <div class="object-option draggable-item" data-value="magnet1" id="optionMagnet1">
+                    <img src="asset/magnet1.png" alt="Magnet 1" class="object-img" draggable="false">
+                    <div class="object-label">🧲 Magnet 1</div>
+                    <div class="selection-indicator" id="indicatorMagnet1">✓</div>
+                </div>
+                <div class="object-option draggable-item" data-value="magnet2" id="optionMagnet2">
+                    <img src="asset/magnet2.png" alt="Magnet 2" class="object-img" draggable="false">
+                    <div class="object-label">🧲 Magnet 2</div>
+                    <div class="selection-indicator" id="indicatorMagnet2">✓</div>
+                </div>
+            </div>
+
+            <!-- Area Simulasi -->
+            <div class="simulation-area magnet-area" id="simulationArea">
+                <div class="surface-placeholder" id="surfacePlaceholder" style="position: absolute; right: 20px; top: 0; bottom: 0; width: 150px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #666; text-align: center; border: 2px dashed #999; border-radius: 10px; margin: 20px; z-index: 1;">
+                    Seret Benda ke sini
+                </div>
+                <!-- Magnet (Fixed Position - KIRI) -->
+                <div class="magnet-fixed" id="magnet" style="z-index: 2; position: relative;">
+                    <img src="asset/magnet1.png" alt="Magnet Utama" id="fixedMagnetImg" draggable="false">
+                    <div class="magnet-label" id="fixedMagnetLabel">Magnet 1</div>
+                </div>
+
+                <!-- Attraction Line -->
+                <div class="attraction-line" id="attractionLine">
+                    <div class="line-dots">
+                        <span>•</span><span>•</span><span>•</span><span>•</span><span>•</span>
+                    </div>
+                </div>
+
+                <!-- Benda yang Dipilih (KANAN) -->
+                <div class="test-object" id="testObject" style="display: none; cursor: pointer; z-index: 10; transition: transform 0.2s ease;">
+                    <img src="asset/paku.png" alt="Benda" id="objectImg" draggable="false">
+                    <div class="object-label" id="objectLabel">📌 Paku</div>
+                </div>
+            </div>
+
+            <!-- Kontrol -->
+            <div class="control-panel">
+                <button class="action-btn reset-btn" onclick="simulasiMagnet.reset()">
+                    🔄 Reset
+                </button>
+            </div>
+
+            <!-- Hasil Simulasi -->
+            <div class="result-panel" id="resultPanel">
+                <h3>Hasil Pengamatan:</h3>
+                <div id="resultText" class="result-text">
+                    Seret benda ke area simulasi, lalu klik benda tersebut untuk menguji dengan magnet!
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation-panel">
+            <h3>📚 Penjelasan:</h3>
+            <p><strong>Gaya magnet</strong> adalah gaya tarik yang dimiliki magnet terhadap benda-benda tertentu, terutama yang terbuat dari logam ferromagnetik seperti besi, baja, nikel, dan kobalt. Magnet tidak dapat menarik semua benda. Hanya benda yang mengandung logam tertentu yang dapat ditarik oleh magnet.</p>
+        </div>
+    </main>
+
+    <footer class="simulasi-footer">
+        <p>© 2025 Laboratorium Virtual SD - Frissenda Septrianur Marinda Karno Putri - 220611100069</p>
+    </footer>
+
+    <!-- Music Control -->
+    <div class="music-control" id="musicControl">
+        <button class="music-btn" id="musicBtn" onclick="toggleMusic()">
+            <span class="music-icon" id="musicIcon">🔇</span>
+        </button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30" onchange="setVolume(this.value)">
+    </div>
+    <audio id="bgMusic" loop preload="auto">
+        <source src="asset/BacksoundVL.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="music.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('loaded');
+            simulasiMagnet.init();
+        });
+
+        const simulasiMagnet = {
+            benda: null,
+            fixedMagnet: 'magnet1',
+            isRunning: false,
+            animationFrame: null,
+
+            config: {
+                paku: { attracted: true, isMagnet: false, material: 'BESI', icon: '📌', label: 'Paku' },
+                peniti: { attracted: true, isMagnet: false, material: 'BESI', icon: '🧷', label: 'Peniti' },
+                jarum: { attracted: true, isMagnet: false, material: 'BAJA', icon: '🪡', label: 'Jarum' },
+                penghapus: { attracted: false, isMagnet: false, material: 'KARET', icon: '✏️', label: 'Penghapus' },
+                karet: { attracted: false, isMagnet: false, material: 'KARET', icon: '🔴', label: 'Karet' },
+                pensil: { attracted: false, isMagnet: false, material: 'KAYU', icon: '✏️', label: 'Pensil' },
+                magnet1: { attracted: true, isMagnet: true, material: 'MAGNET', icon: '🧲', label: 'Magnet 1' },
+                magnet2: { attracted: true, isMagnet: true, material: 'MAGNET', icon: '🧲', label: 'Magnet 2' }
+            },
+
+            init: function() {
+                this.simulationArea = document.getElementById('simulationArea');
+                this.testObject = document.getElementById('testObject');
+                this.objectImg = document.getElementById('objectImg');
+                this.objectLabel = document.getElementById('objectLabel');
+                this.resultText = document.getElementById('resultText');
+                this.attractionLine = document.getElementById('attractionLine');
+                this.surfacePlaceholder = document.getElementById('surfacePlaceholder');
+                this.magnet = document.getElementById('magnet');
+                this.fixedMagnetImg = document.getElementById('fixedMagnetImg');
+                this.fixedMagnetLabel = document.getElementById('fixedMagnetLabel');
+
+                const self = this;
+                this.testObject.addEventListener('click', function() {
+                    if (!self.isRunning) {
+                        self.tarikBenda();
+                    }
+                });
+
+                this.setupDragAndDrop();
+                this.reset();
+            },
+
+            setupDragAndDrop: function() {
+                const self = this;
+                const draggables = document.querySelectorAll('.draggable-item');
+                let draggedItem = null;
+                let clone = null;
+
+                function onPointerMove(e) {
+                    if (clone) {
+                        clone.style.left = e.clientX + 'px';
+                        clone.style.top = e.clientY + 'px';
+                    }
+                }
+
+                function onPointerUp(e) {
+                    document.removeEventListener('pointermove', onPointerMove);
+                    document.removeEventListener('pointerup', onPointerUp);
+                    
+                    if (clone && draggedItem) {
+                        const rect = self.simulationArea.getBoundingClientRect();
+                        
+                        if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                            e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                            
+                            const value = draggedItem.dataset.value;
+                            self.pilihBenda(value);
+                        }
+                        
+                        clone.remove();
+                        clone = null;
+                        draggedItem = null;
+                    }
+                }
+
+                draggables.forEach(function(draggable) {
+                    draggable.addEventListener('pointerdown', function(e) {
+                        e.preventDefault();
+                        draggedItem = draggable;
+                        
+                        clone = document.createElement('div');
+                        clone.className = 'drag-clone';
+                        const img = draggable.querySelector('img').cloneNode();
+                        clone.appendChild(img);
+                        clone.style.left = e.clientX + 'px';
+                        clone.style.top = e.clientY + 'px';
+                        document.body.appendChild(clone);
+                        
+                        document.addEventListener('pointermove', onPointerMove);
+                        document.addEventListener('pointerup', onPointerUp);
+                    });
+                });
+            },
+
+            pilihMagnet: function(type) {
+                this.fixedMagnet = type;
+                this.fixedMagnetImg.src = 'asset/' + type + '.png';
+                this.fixedMagnetLabel.innerHTML = this.config[type].label;
+                
+                document.getElementById('indicatorMainMagnet1').style.display = 'none';
+                document.getElementById('indicatorMainMagnet2').style.display = 'none';
+                document.getElementById('mainMagnet1').classList.remove('selected');
+                document.getElementById('mainMagnet2').classList.remove('selected');
+                
+                document.getElementById('indicatorMain' + type.charAt(0).toUpperCase() + type.slice(1)).style.display = 'block';
+                document.getElementById('main' + type.charAt(0).toUpperCase() + type.slice(1)).classList.add('selected');
+                
+                if (this.benda && this.config[this.benda].isMagnet) {
+                    this.resultText.innerHTML = this.createResultUI(
+                        '✅ Magnet Utama Diubah',
+                        this.config[type].icon + ' ' + this.config[type].label,
+                        'Klik benda penguji untuk menguji tolak-menolak/tarik-menarik yang baru!'
+                    );
+                }
+            },
+
+            pilihBenda: function(type) {
+                if (this.isRunning) return;
+                
+                this.benda = type;
+                const config = this.config[type];
+                
+                if (this.surfacePlaceholder) this.surfacePlaceholder.style.display = 'none';
+                this.testObject.style.display = 'block';
+                
+                ['paku','peniti','jarum','penghapus','karet','pensil','magnet1','magnet2'].forEach(item => {
+                    const ind = document.getElementById('indicator' + item.charAt(0).toUpperCase() + item.slice(1));
+                    const opt = document.getElementById('option' + item.charAt(0).toUpperCase() + item.slice(1));
+                    if(ind) ind.style.display = 'none';
+                    if(opt) opt.classList.remove('selected');
+                });
+                
+                const indicatorId = 'indicator' + type.charAt(0).toUpperCase() + type.slice(1);
+                const optionId = 'option' + type.charAt(0).toUpperCase() + type.slice(1);
+                const ind = document.getElementById(indicatorId);
+                const opt = document.getElementById(optionId);
+                if(ind) ind.style.display = 'block';
+                if(opt) opt.classList.add('selected');
+                
+                this.objectImg.src = 'asset/' + type + '.png';
+                this.objectLabel.innerHTML = config.icon + ' ' + config.label;
+                
+                this.testObject.style.transition = 'all 0.5s ease';
+                this.testObject.style.transform = 'translateX(0)';
+                this.testObject.style.opacity = '1';
+                
+                this.resultText.innerHTML = this.createResultUI(
+                    '✅ Benda Siap',
+                    config.icon + ' ' + config.label + ' (' + config.material + ')',
+                    'Klik benda tersebut untuk menguji gaya tariknya dengan magnet!'
+                );
+            },
+
+            tarikBenda: function() {
+                if (!this.benda || this.isRunning) return;
+                
+                this.isRunning = true;
+                this.attractionLine.style.opacity = '1';
+                
+                const config = this.config[this.benda];
+                
+                if (config.isMagnet) {
+                    if (this.fixedMagnet === this.benda) {
+                        // Jika Magnet 1 vs Magnet 1 -> Tarik menarik (U ketemu S)
+                        this.animateAttraction();
+                    } else {
+                        // Jika Magnet 1 vs Magnet 2 -> Tolak menolak (U ketemu U / S ketemu S)
+                        this.animateVibrate();
+                    }
+                } else if (config.attracted) {
+                    this.animateAttraction();
+                } else {
+                    this.showNoAttraction();
+                }
+            },
+
+            animateAttraction: function() {
+                const self = this;
+                let start = null;
+                const duration = 1500;
+                const magnetRect = this.magnet.getBoundingClientRect();
+                const objectRect = this.testObject.getBoundingClientRect();
+                const objectCenterX = objectRect.left + (objectRect.width / 2);
+                const targetCenterX = magnetRect.left + (magnetRect.width * 0.72);
+                const pullDistance = targetCenterX - objectCenterX;
+
+                function step(timestamp) {
+                    if (!start) start = timestamp;
+                    const progress = (timestamp - start) / duration;
+                    
+                    if (progress < 1) {
+                        const easeIn = progress * progress * progress;
+                        const currentPos = pullDistance * easeIn;
+                        
+                        self.testObject.style.transform = 'translateX(' + currentPos + 'px)';
+                        self.testObject.style.opacity = 1 - (progress * 0.2);
+                        
+                        self.animationFrame = requestAnimationFrame(step);
+                    } else {
+                        self.isRunning = false;
+                        self.attractionLine.style.opacity = '0';
+                        self.tampilkanHasil(true);
+                    }
+                }
+                
+                requestAnimationFrame(step);
+            },
+
+            animateVibrate: function() {
+                const self = this;
+                self.testObject.classList.add('vibrating');
+                self.magnet.classList.add('vibrating');
+                
+                setTimeout(function() {
+                    self.testObject.classList.remove('vibrating');
+                    self.magnet.classList.remove('vibrating');
+                    self.isRunning = false;
+                    self.attractionLine.style.opacity = '0';
+                    self.tampilkanHasilTolak();
+                }, 1500);
+            },
+
+            showNoAttraction: function() {
+                const self = this;
+                
+                setTimeout(function() {
+                    self.isRunning = false;
+                    self.attractionLine.style.opacity = '0';
+                    self.tampilkanHasil(false);
+                }, 1000);
+            },
+
+            tampilkanHasil: function(isAttracted) {
+                const config = this.config[this.benda];
+                const className = isAttracted ? 'success' : 'fail';
+                
+                this.resultText.innerHTML = '<div class="result-item ' + className + '">' +
+                    '<strong>' + (isAttracted ? '✅' : '❌') + ' ' + config.icon + ' ' + config.label + ' ' + (isAttracted ? 'TERTARIK' : 'TIDAK TERTARIK') + '</strong><br><br>' +
+                    '• Benda: <span class="highlight">' + config.label + '</span><br>' +
+                    '• Bahan: <span class="highlight">' + config.material + '</span><br>' +
+                    '• Hasil: <span class="highlight">' + (isAttracted ? 'TER TARIK KE MAGNET' : 'TIDAK TER TARIK') + '</span><br>' +
+                    '• Gerakan: <span class="highlight">' + (isAttracted ? 'MENDEKAT KE MAGNET' : 'TIDAK BERGERAK') + '</span><br><br>' +
+                    (isAttracted 
+                        ? config.icon + ' terbuat dari ' + config.material.toLowerCase() + ' yang merupakan bahan ferromagnetik. Magnet dapat menarik benda yang terbuat dari besi, baja, atau logam tertentu.' 
+                        : config.icon + ' terbuat dari ' + config.material.toLowerCase() + ' yang bukan bahan logam. Magnet tidak dapat menarik benda ini.') +
+                    '</div>';
+            },
+
+            tampilkanHasilTolak: function() {
+                this.resultText.innerHTML = '<div class="result-item fail">' +
+                    '<strong>❌ Kutub yang SAMA bertemu! Keduanya TOLAK-MENOLAK</strong><br><br>' +
+                    '• Benda: <span class="highlight">' + this.config[this.benda].label + '</span><br>' +
+                    '• Hasil: <span class="highlight">TIDAK TERTARIK (TOLAK-MENOLAK)</span><br>' +
+                    '• Gerakan: <span class="highlight">BERGETAR / MENDORONG</span><br><br>' +
+                    'Ketika kutub yang sama (Utara dengan Utara, atau Selatan dengan Selatan) saling berhadapan, magnet akan tolak-menolak.' +
+                    '</div>';
+            },
+
+            reset: function() {
+                if (this.animationFrame) {
+                    cancelAnimationFrame(this.animationFrame);
+                }
+                
+                this.testObject.style.transition = 'all 0.5s ease';
+                this.testObject.style.transform = 'translateX(0)';
+                this.testObject.style.display = 'none';
+                if (this.surfacePlaceholder) this.surfacePlaceholder.style.display = 'flex';
+                
+                this.isRunning = false;
+                this.benda = null;
+                this.attractionLine.style.opacity = '0';
+                
+                ['paku','peniti','jarum','penghapus','karet','pensil','magnet1','magnet2'].forEach(item => {
+                    const ind = document.getElementById('indicator' + item.charAt(0).toUpperCase() + item.slice(1));
+                    const opt = document.getElementById('option' + item.charAt(0).toUpperCase() + item.slice(1));
+                    if(ind) ind.style.display = 'none';
+                    if(opt) opt.classList.remove('selected');
+                });
+                
+                this.resultText.innerHTML = 'Seret benda ke area simulasi, lalu klik benda tersebut untuk menguji dengan magnet!';
+            },
+
+            createResultUI: function(title, highlight, content) {
+                return '<div class="result-item">' +
+                    '<strong>' + title + ':</strong><br>' +
+                    '<span class="highlight">' + highlight + '</span><br>' +
+                    content +
+                    '</div>';
+            }
+        };
+
+        function kembaliKeSimulasi() {
+            window.location.href = 'simulasi.html';
+        }
+    </script>
+</body>
+</html>
